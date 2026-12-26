@@ -54,6 +54,7 @@ tester.run('explicit-types', explicitTypes, {
     invalid('const value = true;', 'boolean'),
     invalid('const value = [true];', 'boolean[]'),
     invalid('declare function read(): string | undefined;\nconst value = read();', 'string | undefined'),
+    invalid('declare function read(): string[] | undefined;\nconst value = read();', 'string[] | undefined'),
     invalid('for (let value = 0; value < 3; value++) {}', 'number'),
     invalid('function use(value = 1) {}', 'number'),
     invalid('[1].map(function (value) { return value; });', 'number'),

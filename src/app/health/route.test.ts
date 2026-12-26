@@ -1,3 +1,5 @@
+import { createServer } from 'node:net';
+import type { AddressInfo } from 'node:net';
 import { afterEach, describe, expect, inject, it, vi } from 'vitest';
 
 // A fresh module, because the route creates its database connection once and keeps it.
@@ -40,6 +42,24 @@ describe('GET /health', function () {
     expect(await response.json()).toEqual({ error: 'database unavailable' });
     expect(logged).toHaveBeenCalledWith('Health check failed', expect.any(Error));
   });
+
+  it('answers 503 when the database accepts a connection but never speaks', async function () {
+    const silent = createServer();
+
+    await new Promise<void>(function listen(resolve): void {
+      silent.listen(0, '127.0.0.1', resolve);
+    });
+
+    vi.spyOn(console, 'error').mockImplementation(function () {});
+    vi.stubEnv('DATABASE_URL', `postgres://postgres:secret@127.0.0.1:${(silent.address() as AddressInfo).port}/willowia`);
+
+    const { GET } = await loadRoute();
+    const response = await GET();
+
+    silent.close();
+
+    expect(response.status).toBe(503);
+  }, 9000);
 
   it('answers 503 when the connection string is missing', async function () {
     vi.spyOn(console, 'error').mockImplementation(function () {});

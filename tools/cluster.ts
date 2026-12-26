@@ -1,22 +1,20 @@
-import { randomUUID } from 'node:crypto';
 import { existsSync } from 'node:fs';
-import { rm, writeFile } from 'node:fs/promises';
+import { cp, mkdir, readdir, rename, rm } from 'node:fs/promises';
 import { createServer } from 'node:net';
 import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import EmbeddedPostgres from 'embedded-postgres';
-import { Client } from 'pg';
-import type { QueryResult } from 'pg';
 import { log } from '../src/log.ts';
+import { isRunning, stopLeftovers } from './leftovers.ts';
 
 const ROOT: string = join(import.meta.dirname, '..', '.postgres');
+const TEMPLATE: string = join(ROOT, 'template');
 const USER: string = 'postgres';
 const PASSWORD: string = 'postgres';
 const STOP_TIMEOUT: number = 15_000;
-const DATABASE_NAME: RegExp = /^[a-z][a-z0-9_]*$/;
 
-// Written once initdb has finished, because an interrupted initdb leaves a folder that looks usable.
-const READY_FILE: string = 'willowia.ready';
+// A folder in use by one run only ends with the id of its process, so that a later run knows when to remove it.
+const OWNED: RegExp = /-(\d+)$/;
 
 // The default Windows locale makes initdb pick WIN1251, which has no Russian text search configuration.
 const INITDB_FLAGS: string[] = [
@@ -30,45 +28,59 @@ const INITDB_FLAGS: string[] = [
 // Loopback only, so that no firewall prompt appears and nothing else on the network can connect.
 const SERVER_FLAGS: string[] = ['-c', 'fsync=off', '-c', 'listen_addresses=127.0.0.1'];
 
-export interface Cluster {
+interface Cluster {
   url: string;
   stop(): Promise<void>;
 }
 
 export async function startCluster(name: string): Promise<Cluster> {
   const directory: string = join(ROOT, name);
+
+  await removeAbandoned();
+
+  if (!existsSync(directory)) {
+    await publish(await copyTemplate(name), directory);
+  }
+
+  await stopLeftovers(directory);
+
+  return start(directory);
+}
+
+export async function startTemporaryCluster(): Promise<Cluster> {
+  await removeAbandoned();
+
+  const directory: string = await copyTemplate('test');
+  const cluster = await start(directory);
+
+  return {
+    url: cluster.url,
+    async stop(): Promise<void> {
+      await cluster.stop();
+      await remove(directory);
+    },
+  };
+}
+
+async function start(directory: string): Promise<Cluster> {
   const port: number = await findPort();
   const output: string[] = [];
-  const postgres = new EmbeddedPostgres({
-    databaseDir: directory,
-    port,
-    user: USER,
-    password: PASSWORD,
-    initdbFlags: INITDB_FLAGS,
-    postgresFlags: SERVER_FLAGS,
-    onLog: function collect(message: string): void {
+  let starting: boolean = true;
+  const postgres = createPostgres(directory, port, function collect(message: string): void {
+    if (starting) {
       output.push(message);
-    },
-    onError: function report(error: unknown): void {
-      log.error('Postgres reported an error', error);
-    },
+    }
   });
 
   try {
-    if (!existsSync(join(directory, READY_FILE))) {
-      await rm(directory, { recursive: true, force: true });
-      await postgres.initialise();
-      await writeFile(join(directory, READY_FILE), '');
-    }
-
     await postgres.start();
   } catch (error) {
     // The library rejects with nothing at all when the server exits early, so its own output is the only explanation.
     log.error('Postgres did not start', error);
-    throw new Error(`Postgres did not start:\n${output.join('')}`, { cause: error });
+    throw new Error(`Postgres did not start in ${directory}. Is it already running there?\n${output.join('')}`, { cause: error });
   }
 
-  output.length = 0;
+  starting = false;
 
   return {
     url: `postgres://${USER}:${PASSWORD}@127.0.0.1:${port}/${USER}`,
@@ -78,65 +90,93 @@ export async function startCluster(name: string): Promise<Cluster> {
   };
 }
 
-export function uniqueDatabaseName(): string {
-  return `willowia_${randomUUID().replaceAll('-', '')}`;
-}
+// Setting a cluster up takes seconds and copying one does not, so it is set up once for the whole worktree.
+async function copyTemplate(name: string): Promise<string> {
+  if (!existsSync(TEMPLATE)) {
+    const draft: string = await prepareOwned('template');
 
-export async function createDatabase(url: string, name: string): Promise<string> {
-  await query(url, `create database ${quote(name)}`);
-
-  return databaseUrl(url, name);
-}
-
-export async function ensureDatabase(url: string, name: string): Promise<string> {
-  const found = await query(url, 'select 1 from pg_database where datname = $1', [name]);
-
-  if (found.rowCount === 0) {
-    return createDatabase(url, name);
+    await createPostgres(draft, 0, function ignore(): void {}).initialise();
+    await publish(draft, TEMPLATE);
   }
 
-  return databaseUrl(url, name);
+  const copy: string = await prepareOwned(name);
+
+  await cp(TEMPLATE, copy, { recursive: true });
+
+  return copy;
 }
 
-export async function dropDatabase(url: string, name: string): Promise<void> {
-  await query(url, `drop database if exists ${quote(name)} with (force)`);
+async function prepareOwned(name: string): Promise<string> {
+  const directory: string = join(ROOT, `${name}-${process.pid}`);
+
+  await mkdir(ROOT, { recursive: true });
+  await remove(directory);
+
+  return directory;
 }
 
-async function query(url: string, text: string, values: string[] = []): Promise<QueryResult> {
-  const client = new Client({ connectionString: url });
-
-  await client.connect();
-
+// A folder appears under its final name only when complete, whether a run is interrupted or two start at once.
+async function publish(draft: string, directory: string): Promise<void> {
   try {
-    return await client.query(text, values);
-  } finally {
-    await client.end();
+    await rename(draft, directory);
+  } catch (error) {
+    if (!existsSync(directory)) {
+      throw error;
+    }
+
+    log.info(`Another run has just prepared ${directory}`);
+    await remove(draft);
   }
 }
 
-function quote(name: string): string {
-  if (!DATABASE_NAME.test(name)) {
-    throw new Error(`"${name}" is not a plain lower-case database name`);
+async function removeAbandoned(): Promise<void> {
+  if (!existsSync(ROOT)) {
+    return;
   }
 
-  return `"${name}"`;
+  for (const name of await readdir(ROOT)) {
+    const owner: string | undefined = OWNED.exec(name)?.[1];
+
+    if (owner !== undefined && !isRunning(Number(owner))) {
+      await stopLeftovers(join(ROOT, name));
+      await remove(join(ROOT, name));
+    }
+  }
 }
 
-function databaseUrl(url: string, name: string): string {
-  const result = new URL(url);
+// Windows keeps the files of a process that has just ended locked for a moment.
+async function remove(directory: string): Promise<void> {
+  await rm(directory, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
+}
 
-  result.pathname = `/${name}`;
-
-  return result.toString();
+function createPostgres(directory: string, port: number, onLog: (message: string) => void): EmbeddedPostgres {
+  return new EmbeddedPostgres({
+    databaseDir: directory,
+    port,
+    user: USER,
+    password: PASSWORD,
+    initdbFlags: INITDB_FLAGS,
+    postgresFlags: SERVER_FLAGS,
+    onLog,
+    onError: function report(error: unknown): void {
+      log.error('Postgres reported an error', error);
+    },
+  });
 }
 
 // The library waits forever for the exit of a server that is already dead.
 async function stopWithin(postgres: EmbeddedPostgres): Promise<void> {
-  const stopped: boolean = await Promise.race([postgres.stop().then(() => true), delay(STOP_TIMEOUT, false, { ref: false })]);
+  const stopped: boolean = await Promise.race([stop(postgres), delay(STOP_TIMEOUT, false, { ref: false })]);
 
   if (!stopped) {
     log.error(`Postgres did not stop within ${STOP_TIMEOUT} ms`);
   }
+}
+
+async function stop(postgres: EmbeddedPostgres): Promise<boolean> {
+  await postgres.stop();
+
+  return true;
 }
 
 function findPort(): Promise<number> {

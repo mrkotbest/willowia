@@ -16,8 +16,19 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: neondatabase/delete-branch-action@4468d825d5a88ef4012f1705a82f02ec3072f776 # v3.2.1
-        with:
-          project_id: ${{ vars.NEON_PROJECT_ID }}
-          branch: preview/${{ github.head_ref }}
-          api_key: ${{ secrets.NEON_API_KEY }}
+      # The name of a git branch may hold shell commands, so it reaches the script as a variable only.
+      - env:
+          BRANCH: preview/${{ github.head_ref }}
+          BRANCHES: https://console.neon.tech/api/v2/projects/${{ vars.NEON_PROJECT_ID }}/branches
+          NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+        run: |
+          list=$(curl --fail --silent --show-error --header "Authorization: Bearer $NEON_API_KEY" "$BRANCHES")
+          id=$(jq --raw-output --arg name "$BRANCH" '.branches[] | select(.name == $name) | .id' <<< "$list")
+
+          if [ -z "$id" ]; then
+            echo "This pull request had no database branch"
+            exit 0
+          fi
+
+          curl --fail --silent --show-error --output /dev/null --request DELETE --header "Authorization: Bearer $NEON_API_KEY" "$BRANCHES/$id"
+          echo "Deleted the database branch"

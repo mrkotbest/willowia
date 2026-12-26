@@ -1,9 +1,9 @@
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { sql } from 'kysely';
 import { afterEach, beforeEach, describe, expect, inject, it } from 'vitest';
-import { createDatabase, dropDatabase, uniqueDatabaseName } from '../../tools/cluster.ts';
+import { createScratch } from '../../tools/scratch.ts';
+import type { Scratch } from '../../tools/scratch.ts';
 import { connect } from './database.ts';
 import { migrate } from './migrate.ts';
 
@@ -20,19 +20,18 @@ async function tableExists(url: string, table: string): Promise<boolean> {
 }
 
 describe('migrate', function () {
+  let scratch: Scratch;
   let folder: string;
-  let name: string;
   let url: string;
 
   beforeEach(async function () {
-    folder = await mkdtemp(join(tmpdir(), 'willowia-migrations-'));
-    name = uniqueDatabaseName();
-    url = await createDatabase(inject('clusterUrl'), name);
+    scratch = await createScratch(inject('clusterUrl'));
+    folder = scratch.folder;
+    url = scratch.url;
   });
 
   afterEach(async function () {
-    await dropDatabase(inject('clusterUrl'), name);
-    await rm(folder, { recursive: true, force: true });
+    await scratch.remove();
   });
 
   it('applies the files of a folder in the order of their names', async function () {

@@ -1,10 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { migrationUrl } from './target.ts';
 
+const PREVIEWS: string = 'long-leaf-57301665';
+const AUTHOR: string = 'some-other-project';
+
 describe('migrationUrl', function () {
   it('migrates production from main', function () {
     const url: string = migrationUrl({
       VERCEL_ENV: 'production',
+      NEON_PROJECT_ID: AUTHOR,
       VERCEL_GIT_COMMIT_REF: 'main',
       DATABASE_URL_UNPOOLED: 'postgres://production',
     });
@@ -15,6 +19,7 @@ describe('migrationUrl', function () {
   it('refuses to migrate production from another branch', function () {
     const variables = {
       VERCEL_ENV: 'production',
+      NEON_PROJECT_ID: AUTHOR,
       VERCEL_GIT_COMMIT_REF: 'ticket-4',
       DATABASE_URL_UNPOOLED: 'postgres://production',
     };
@@ -25,7 +30,7 @@ describe('migrationUrl', function () {
   });
 
   it('refuses to migrate production when the branch is unknown', function () {
-    const variables = { VERCEL_ENV: 'production', DATABASE_URL_UNPOOLED: 'postgres://production' };
+    const variables = { VERCEL_ENV: 'production', NEON_PROJECT_ID: AUTHOR, DATABASE_URL_UNPOOLED: 'postgres://production' };
 
     expect(function () {
       migrationUrl(variables);
@@ -35,11 +40,20 @@ describe('migrationUrl', function () {
   it('migrates the database of a preview from any branch', function () {
     const url: string = migrationUrl({
       VERCEL_ENV: 'preview',
+      NEON_PROJECT_ID: PREVIEWS,
       VERCEL_GIT_COMMIT_REF: 'ticket-4',
       DATABASE_URL_UNPOOLED: 'postgres://preview',
     });
 
     expect(url).toBe('postgres://preview');
+  });
+
+  it("refuses to migrate the author's database for a preview", function () {
+    const variables = { VERCEL_ENV: 'preview', NEON_PROJECT_ID: AUTHOR, DATABASE_URL_UNPOOLED: 'postgres://production' };
+
+    expect(function () {
+      migrationUrl(variables);
+    }).toThrow('only use the database for previews');
   });
 
   it('refuses to migrate outside Vercel', function () {
@@ -59,7 +73,7 @@ describe('migrationUrl', function () {
   });
 
   it('refuses to migrate without a connection string', function () {
-    const variables = { VERCEL_ENV: 'preview', VERCEL_GIT_COMMIT_REF: 'ticket-4' };
+    const variables = { VERCEL_ENV: 'preview', NEON_PROJECT_ID: PREVIEWS, VERCEL_GIT_COMMIT_REF: 'ticket-4' };
 
     expect(function () {
       migrationUrl(variables);

@@ -24,7 +24,7 @@ export const braces: Rule.RuleModule = {
 
     // Where a single line sits is the business of the formatter, only its length is checked here.
     function checkBranch(node: Rule.Node, body: Body): void {
-      const isBlock: boolean = body.type === 'BlockStatement' || body.type === 'IfStatement';
+      const isBlock: boolean = body.type === 'BlockStatement';
       const isOneLine: boolean = body.loc?.start.line === body.loc?.end.line;
 
       if (!isBlock && !isOneLine) {
@@ -51,7 +51,8 @@ export const braces: Rule.RuleModule = {
       IfStatement(node) {
         checkBranch(node, node.consequent);
 
-        if (node.alternate) {
+        // An else if is checked as a statement of its own.
+        if (node.alternate && node.alternate.type !== 'IfStatement') {
           checkBranch(node, node.alternate);
         }
       },

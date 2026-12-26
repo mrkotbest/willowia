@@ -52,6 +52,10 @@ export const explicitTypes: Rule.RuleModule = {
     }
 
     function isPrimitiveOrArray(type: ts.Type): boolean {
+      if (type.isUnion()) {
+        return type.types.some(isPrimitiveOrArray) && type.types.every(isPrimitiveOrArrayOrNothing);
+      }
+
       if (checker.isArrayType(type)) {
         const [element] = checker.getTypeArguments(type as ts.TypeReference);
 
@@ -59,6 +63,10 @@ export const explicitTypes: Rule.RuleModule = {
       }
 
       return isPrimitive(type);
+    }
+
+    function isPrimitiveOrArrayOrNothing(type: ts.Type): boolean {
+      return isPrimitiveOrArray(type) || (type.flags & NOTHING) !== 0;
     }
 
     function check(node: Rule.Node, declared: Declared, stated: boolean): void {

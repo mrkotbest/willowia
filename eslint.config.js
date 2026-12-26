@@ -15,12 +15,13 @@ const insideFunction = ':function VariableDeclaration[kind="const"] > VariableDe
 const syntax = [
   { selector: nonAscii, message: 'Identifiers are written in English letters.' },
   {
-    selector: 'ArrowFunctionExpression:not([params.length=0][body.type!="BlockStatement"])',
+    selector: 'ArrowFunctionExpression:not([params.length=0][body.type!="BlockStatement"]), CallExpression > ArrowFunctionExpression.arguments',
     message: 'Callbacks are named functions or function expressions; an arrow is only a one-line getter without parameters.',
   },
   { selector: `${insideFunction}[init.type="Literal"]`, message: 'Constants live at module level, not inside functions.' },
   { selector: `${insideFunction}[init.type="TemplateLiteral"][init.expressions.length=0]`, message: 'Constants live at module level, not inside functions.' },
   { selector: `${insideFunction}[init.type="UnaryExpression"][init.argument.type="Literal"]`, message: 'Constants live at module level, not inside functions.' },
+  { selector: `${insideFunction}[init.type="ArrayExpression"][init.elements.length>0]:not(:has(ArrayExpression > :not(Literal)))`, message: 'Constants live at module level, not inside functions.' },
   { selector: 'CatchClause:not([param])', message: 'A caught error is always logged: name it and pass it to log.' },
   { selector: 'CatchClause:not(:has(CallExpression[callee.object.name="log"]))', message: 'A caught error is always logged, also when there is a fallback.' },
 ];
@@ -45,8 +46,9 @@ export default defineConfig([
       },
     },
   },
+  stylistic.configs.customize({ indent: 2, quotes: 'single', semi: true, jsx: true, braceStyle: '1tbs', arrowParens: true }),
   {
-    plugins: { '@stylistic': stylistic, local },
+    plugins: { local },
     rules: {
       '@stylistic/indent': ['error', 2],
       '@stylistic/semi': ['error', 'always'],
@@ -91,6 +93,7 @@ export default defineConfig([
       'no-console': 'error',
       'no-restricted-syntax': ['error', ...syntax, ...russian],
       'local/braces': 'error',
+      'local/comments': 'error',
     },
   },
   {

@@ -1,39 +1,40 @@
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { sql } from 'kysely';
 import { afterEach, beforeEach, describe, expect, inject, it } from 'vitest';
-import { createDatabase, dropDatabase, uniqueDatabaseName } from '../../tools/cluster.ts';
+import { createScratch } from '../../tools/scratch.ts';
+import type { Scratch } from '../../tools/scratch.ts';
 import { connect } from '../database/database.ts';
 import type { Database } from '../database/database.ts';
 import { migrate } from '../database/migrate.ts';
 import { checkHealth } from './health.ts';
 
 describe('checkHealth', function () {
-  let folder: string;
-  let name: string;
+  let scratch: Scratch;
   let database: Database;
 
   beforeEach(async function () {
-    folder = await mkdtemp(join(tmpdir(), 'willowia-health-'));
-    name = uniqueDatabaseName();
-
-    const url: string = await createDatabase(inject('clusterUrl'), name);
-
-    await writeFile(join(folder, '20260102T000000-second.sql'), 'select 2;');
-    await writeFile(join(folder, '20260101T000000-first.sql'), 'select 1;');
-    await migrate(url, folder);
-    database = connect(url);
+    scratch = await createScratch(inject('clusterUrl'));
+    await writeFile(join(scratch.folder, '20260102T000000-second.sql'), 'select 2;');
+    await writeFile(join(scratch.folder, '20260101T000000-first.sql'), 'select 1;');
+    await migrate(scratch.url, scratch.folder);
+    database = connect(scratch.url);
   });
 
   afterEach(async function () {
     await database.destroy();
-    await dropDatabase(inject('clusterUrl'), name);
-    await rm(folder, { recursive: true, force: true });
+    await scratch.remove();
   });
 
-  it('names the newest migration and finds Russian search', async function () {
+  it('names the last applied migration and finds Russian search', async function () {
     expect(await checkHealth(database)).toEqual({ migration: '20260102T000000-second', russianSearch: true });
+  });
+
+  it('names a migration that was merged late, once it is applied', async function () {
+    await writeFile(join(scratch.folder, '20260101T120000-late.sql'), 'select 3;');
+    await migrate(scratch.url, scratch.folder);
+
+    expect(await checkHealth(database)).toEqual({ migration: '20260101T120000-late', russianSearch: true });
   });
 
   it('reports a database without Russian search', async function () {

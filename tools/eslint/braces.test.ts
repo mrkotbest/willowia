@@ -21,6 +21,7 @@ tester.run('braces', braces, {
     'if (ready) {\n  start();\n} else if (late) {\n  wait();\n}',
   ],
   invalid: [
+    { code: 'if (ready)\n  if (late) {\n    start();\n  }', errors: [{ messageId: 'branch' }] },
     { code: 'for (;;) step();', errors: [{ messageId: 'loop' }] },
     { code: 'for (const item of items) use(item);', errors: [{ messageId: 'loop' }] },
     { code: 'for (const key in object) use(key);', errors: [{ messageId: 'loop' }] },

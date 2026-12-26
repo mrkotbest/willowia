@@ -7,5 +7,5 @@
       "dependabot/**": false
     }
   },
-  "buildCommand": "npm run migrate && npm run build"
+  "buildCommand": "npm run build && npm run migrate"
 }
