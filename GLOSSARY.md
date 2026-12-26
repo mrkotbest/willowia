@@ -17,7 +17,7 @@ The text of the chapters, kept by the author outside Willowia.
 _Avoid_: Book, document
 
 **Section**:
-A named group of cards in a book. All sections of a book stand on one level. A new book starts with Characters, Plot, World, Terms and Notes; the author renames, removes and adds sections freely.
+A named group of cards in a book. All sections of a book stand on one level. A new book starts with Characters, Plot, World, Terms and Notes; the author renames, removes and adds sections freely, except that Plot always stays.
 _Avoid_: Category, module, folder
 
 **Card**:
@@ -25,19 +25,27 @@ One thing the author keeps track of: a character, an event, a place, a note. Eve
 _Avoid_: Entry, item, page
 
 **Field**:
-A named detail that the cards of a section share, such as age or motivation. The author decides which fields a section has.
+A short named fact on a card, such as age or profession. A new card starts with the fields of the newest card in its section, and from then on they are its own.
 _Avoid_: Attribute, property
+
+**Text**:
+A named passage on a card, such as appearance or secret, written in full sentences. Like a field, it belongs to that card alone.
+_Avoid_: Description, note, paragraph
+
+**Summary**:
+The short line under a card's name that says who or what it is.
+_Avoid_: Role, subtitle
 
 **Tag**:
 A short label the author puts on cards to group them across sections.
 _Avoid_: Label, mark
 
 **Link**:
-A directed, described connection from one card to any other; "Anna loves Mark" does not imply the reverse.
+A connection from one card to any other, described in words or by an icon. It is directed unless the author calls it mutual: "Anna loves Mark" does not imply the reverse.
 _Avoid_: Relationship, line, edge, arrow
 
 **Stage**:
-What a link means, in words and an optional icon, from a given plot event until its next stage: friends at the start, enemies after the fire. A link's first stage may hold from the very beginning.
+What a link means, in words, an icon or both, from a given plot event until its next stage: friends at the start, enemies after the fire. A link's first stage may hold from the very beginning.
 _Avoid_: Version, state, phase
 
 **Mention**:
@@ -45,7 +53,7 @@ A reference to a card inside the text of another, written as `@Name`. It says th
 _Avoid_: Link, reference
 
 **Board**:
-A surface on which cards are laid out with their links visible. A section has its own board, and the author can make boards that mix cards from any sections.
+A surface on which cards are laid out with their links visible. A new book has one for its characters, and the author can make boards that mix cards from any sections.
 _Avoid_: Graph, canvas, map
 
 **Trash**:

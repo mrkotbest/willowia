@@ -4,14 +4,16 @@ For one author, with accounts by invitation. A second account exists for testing
 
 ## Order of work
 
-Each step ends with something the author can try. Until the last step is done, she keeps her main material in Word as well.
+The tickets under [the spec](https://github.com/mrkotbest/willowia/issues/2) hold the work and what blocks what. Each ends with something the author can try. Until the last one is done, she keeps her main material in Word as well.
 
-0. The mockup completed: buttons, icons and the remaining screens. Design is discussed only here.
-1. Login, books, sections, cards with text.
-2. Assistants over MCP: read, create, change, delete. It comes early because login through ChatGPT has not been tested yet.
-3. Fields, tags, pictures, search. Here we find out whether ChatGPT can pass on a picture from the chat or one it has drawn; uploading on the site works either way.
-4. Links, boards and mentions, then link stages with the plot events under the board.
-5. Card history, trash, download of the whole book, daily private copies.
+Four choices shaped that order:
+
+- **The mockup is completed first**, and design is discussed only there. The foundation, login and the ChatGPT connection do not wait for it.
+- **Signing in through ChatGPT comes before the interface**, because it is the largest unknown. If it fails, little has been built on it.
+- **Trash and history come before assistants touch cards**, because an assistant edits without asking.
+- **Daily private copies can start as soon as pictures exist**, and must run before the author moves her material in.
+
+Tickets #3 to #6 and #25 are built one at a time with `/implement`, because each needs a person. The rest runs with `/implement-spec`, except #13 and #23: the private copy needs the live site and an account, and accepting is the author's.
 
 Moving existing material in from Word is the assistant's work, not an import feature.
 

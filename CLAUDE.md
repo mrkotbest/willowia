@@ -2,6 +2,8 @@
 
 Use the terms of `GLOSSARY.md` in code, interface and tickets. Before changing the data model, hosting or the way assistants connect, read `docs/adr/`.
 
+Write code by `docs/code-style.md`.
+
 ## Private material
 
 The repository is public; the author's book is not. Her cards, names, pictures and texts stay in `private/`, which git ignores. Tests, demos, screenshots and tickets use invented characters.
@@ -19,7 +21,15 @@ The repository is public; the author's book is not. Her cards, names, pictures a
 
 ## Two doors, one set of rules
 
-The site and the MCP endpoint call the same operations. A new operation on a book ships through both, and its MCP description is written for an assistant that knows only this one tool.
+The site and the MCP endpoint call the same operations. A new operation on a book ships through both, and its MCP description is written for an assistant that knows only this one tool. Two exceptions: until ticket #10 is done, what #7, #8, #9 and #26 build ships on the site only, because assistants must not touch a book before trash and history exist; and downloading a book stays on the site.
+
+## Every screen
+
+Works with a keyboard alone, including whatever can be dragged, and is checked at 374, 1180 and 2560 pixels in both themes.
+
+## Data
+
+Only `main` migrates the production database. Previews and tests use databases of their own, and a test that finds no database fails instead of being skipped.
 
 ## Agent skills
 

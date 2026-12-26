@@ -16,7 +16,8 @@ The manuscript itself stays where the author writes it.
 ## Documents
 
 - [Glossary](GLOSSARY.md): what the words mean here
-- [First version](docs/scope.md): what is in it, and in what order
+- [Spec](https://github.com/mrkotbest/willowia/issues/2): what the first version does, with its tickets
+- [Scope](docs/scope.md): what shaped the order of work, and what comes later
 - [Design](docs/design.md): how it looks and behaves
 - [Decisions](docs/adr): what was chosen, and what was rejected
 

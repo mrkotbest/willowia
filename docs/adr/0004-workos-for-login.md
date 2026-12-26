@@ -7,4 +7,4 @@ Rejected:
 - **Better Auth**: keeps accounts in our database, but the login and consent pages would be ours to build and keep safe.
 - **Clerk**: needs a domain of our own, and its hosted pages are in English only.
 
-The production environment asks for a payment card even within the free allowance.
+The production environment asks for a payment card even within the free allowance, and signing in with Google there needs a Google Cloud client of our own.
