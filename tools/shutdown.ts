@@ -17,14 +17,13 @@ const TIMEOUT: number = 15_000;
 const run = promisify(execFile);
 
 export async function shutDown(postgres: EmbeddedPostgres, directory: string): Promise<void> {
-  if (process.platform !== 'win32' || await askToStop(postgres as unknown as Owner, directory)) {
-    await stopWithin(postgres);
-
-    return;
-  }
+  const clean: boolean = process.platform !== 'win32' || await askToStop(postgres as unknown as Owner, directory);
 
   await stopWithin(postgres);
-  await stopLeftovers(directory);
+
+  if (!clean) {
+    await stopLeftovers();
+  }
 }
 
 // On Windows the library kills its server, and a helper that outlives it keeps this process from ending.
@@ -35,11 +34,14 @@ async function askToStop(owner: Owner, directory: string): Promise<boolean> {
     return true;
   }
 
-  try {
-    if (server.exitCode === null) {
-      await run(join(dirname(server.spawnfile), 'pg_ctl.exe'), ['stop', '-D', directory, '-m', 'fast', '-w', '-t', '10']);
-    }
+  if (server.exitCode !== null || server.signalCode !== null) {
+    owner.process = undefined;
 
+    return false;
+  }
+
+  try {
+    await run(join(dirname(server.spawnfile), 'pg_ctl.exe'), ['stop', '-D', directory, '-m', 'fast', '-w', '-t', '10']);
     owner.process = undefined;
 
     return true;

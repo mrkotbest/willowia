@@ -41,8 +41,6 @@ export async function startCluster(name: string): Promise<Cluster> {
     await publish(await copyTemplate(name), directory);
   }
 
-  await stopLeftovers(directory);
-
   return start(directory);
 }
 
@@ -129,6 +127,8 @@ async function publish(draft: string, directory: string): Promise<void> {
 }
 
 async function removeAbandoned(): Promise<void> {
+  await stopLeftovers();
+
   if (!existsSync(ROOT)) {
     return;
   }
@@ -137,7 +137,6 @@ async function removeAbandoned(): Promise<void> {
     const owner: string | undefined = OWNED.exec(name)?.[1];
 
     if (owner !== undefined && !isRunning(Number(owner))) {
-      await stopLeftovers(join(ROOT, name));
       await remove(join(ROOT, name));
     }
   }
