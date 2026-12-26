@@ -7,9 +7,12 @@ import { log } from '../src/log.ts';
 interface ServerProcess {
   id: number;
   parent: number;
+  path: string | null;
+  command: string | null;
 }
 
-const LIST: string = 'ConvertTo-Json -Compress @(Get-CimInstance Win32_Process -Filter "Name=\'postgres.exe\'" | Select-Object @{n="id";e={$_.ProcessId}}, @{n="parent";e={$_.ParentProcessId}})';
+const PACKAGES: string = join(import.meta.dirname, '..', 'node_modules').toLowerCase();
+const LIST: string = 'ConvertTo-Json -Compress @(Get-CimInstance Win32_Process -Filter "Name=\'postgres.exe\'" | Select-Object @{n="id";e={$_.ProcessId}}, @{n="parent";e={$_.ParentProcessId}}, @{n="path";e={$_.ExecutablePath}}, @{n="command";e={$_.CommandLine}})';
 
 const run = promisify(execFile);
 
@@ -38,8 +41,7 @@ export async function stopLeftovers(directory: string): Promise<void> {
   }
 
   const { stdout } = await run('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', LIST]);
-  const processes = JSON.parse(stdout) as ServerProcess[];
-
+  const processes = (JSON.parse(stdout) as ServerProcess[]).filter(isOurs);
   const alive: boolean = processes.some(function isServer(candidate): boolean {
     return candidate.id === server;
   });
@@ -49,10 +51,19 @@ export async function stopLeftovers(directory: string): Promise<void> {
   }
 
   for (const candidate of processes) {
-    if (candidate.parent === server) {
+    if (candidate.parent === server && isHelper(candidate)) {
       stopProcess(candidate.id);
     }
   }
+}
+
+function isOurs(candidate: ServerProcess): boolean {
+  return candidate.path?.toLowerCase().startsWith(PACKAGES) === true;
+}
+
+// Windows gives the id of a dead server to any new process, which may have started a healthy server of its own.
+function isHelper(candidate: ServerProcess): boolean {
+  return candidate.command?.includes('--forkchild') === true;
 }
 
 function stopProcess(id: number): void {

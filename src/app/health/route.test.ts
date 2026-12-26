@@ -59,7 +59,7 @@ describe('GET /health', function () {
     silent.close();
 
     expect(response.status).toBe(503);
-  }, 9000);
+  });
 
   it('answers 503 when the connection string is missing', async function () {
     vi.spyOn(console, 'error').mockImplementation(function () {});

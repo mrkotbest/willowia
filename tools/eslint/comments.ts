@@ -37,10 +37,15 @@ export const comments: Rule.RuleModule = {
         for (const comment of context.sourceCode.getAllComments()) {
           const { start, end } = comment.loc!;
 
+          check(comment);
+
+          if (context.sourceCode.lines[start.line - 1]?.slice(0, start.column).trim() !== '') {
+            continue;
+          }
+
           lines = start.line === previous + 1 ? lines : 0;
           lines += end.line - start.line + 1;
           previous = end.line;
-          check(comment);
 
           if (lines > LONGEST) {
             context.report({ loc: comment.loc!, messageId: 'long' });

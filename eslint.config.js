@@ -15,7 +15,7 @@ const insideFunction = ':function VariableDeclaration[kind="const"] > VariableDe
 const syntax = [
   { selector: nonAscii, message: 'Identifiers are written in English letters.' },
   {
-    selector: 'ArrowFunctionExpression:not([params.length=0][body.type!="BlockStatement"]), CallExpression > ArrowFunctionExpression.arguments',
+    selector: 'ArrowFunctionExpression:not([params.length=0][body.type!="BlockStatement"]), :matches(CallExpression, NewExpression) > ArrowFunctionExpression.arguments, JSXExpressionContainer > ArrowFunctionExpression',
     message: 'Callbacks are named functions or function expressions; an arrow is only a one-line getter without parameters.',
   },
   { selector: `${insideFunction}[init.type="Literal"]`, message: 'Constants live at module level, not inside functions.' },

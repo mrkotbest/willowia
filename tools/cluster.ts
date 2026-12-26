@@ -2,16 +2,15 @@ import { existsSync } from 'node:fs';
 import { cp, mkdir, readdir, rename, rm } from 'node:fs/promises';
 import { createServer } from 'node:net';
 import { join } from 'node:path';
-import { setTimeout as delay } from 'node:timers/promises';
 import EmbeddedPostgres from 'embedded-postgres';
 import { log } from '../src/log.ts';
 import { isRunning, stopLeftovers } from './leftovers.ts';
+import { shutDown } from './shutdown.ts';
 
 const ROOT: string = join(import.meta.dirname, '..', '.postgres');
 const TEMPLATE: string = join(ROOT, 'template');
 const USER: string = 'postgres';
 const PASSWORD: string = 'postgres';
-const STOP_TIMEOUT: number = 15_000;
 
 // A folder in use by one run only ends with the id of its process, so that a later run knows when to remove it.
 const OWNED: RegExp = /-(\d+)$/;
@@ -85,7 +84,7 @@ async function start(directory: string): Promise<Cluster> {
   return {
     url: `postgres://${USER}:${PASSWORD}@127.0.0.1:${port}/${USER}`,
     async stop(): Promise<void> {
-      await stopWithin(postgres);
+      await shutDown(postgres, directory);
     },
   };
 }
@@ -162,21 +161,6 @@ function createPostgres(directory: string, port: number, onLog: (message: string
       log.error('Postgres reported an error', error);
     },
   });
-}
-
-// The library waits forever for the exit of a server that is already dead.
-async function stopWithin(postgres: EmbeddedPostgres): Promise<void> {
-  const stopped: boolean = await Promise.race([stop(postgres), delay(STOP_TIMEOUT, false, { ref: false })]);
-
-  if (!stopped) {
-    log.error(`Postgres did not stop within ${STOP_TIMEOUT} ms`);
-  }
-}
-
-async function stop(postgres: EmbeddedPostgres): Promise<boolean> {
-  await postgres.stop();
-
-  return true;
 }
 
 function findPort(): Promise<number> {

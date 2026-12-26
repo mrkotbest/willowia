@@ -13,6 +13,7 @@ tester.run('comments', comments, {
     '// One line.\nstart();',
     '// The first line,\n// and the second.\nstart();',
     '// One.\nstart();\n// Two.\nstart();\n// Three.\nstart();',
+    'start(); // One.\nstart(); // Two.\nstart(); // Three.',
     'enum Side {\n  // Towards the start of the book.\n  Left,\n  // Towards its end.\n  Right,\n}',
   ],
   invalid: [
