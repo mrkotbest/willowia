@@ -2,7 +2,7 @@
 
 A workspace for everything around a novel: its characters, plot, world, terms and notes. In Russian and English.
 
-**Status:** designed, not built yet. This repository holds the decisions made so far.
+**Status:** just started. An empty page is online at <https://willowia.vercel.app>; the features below are designed, not built yet.
 
 ## What it will do
 
@@ -13,6 +13,21 @@ A workspace for everything around a novel: its characters, plot, world, terms an
 
 The manuscript itself stays where the author writes it.
 
+## Running it
+
+You need Node.js 24 and nothing else: no Docker, no accounts, no passwords.
+
+```
+npm ci
+npm run dev
+```
+
+Then open <http://localhost:3000>. The first start takes a little longer, because it sets up a Postgres database inside the project folder. It lives in `.postgres/`, which git ignores; delete that folder to start over.
+
+`npm run check` runs everything a pull request must pass: formatting, types, tests and a build.
+
+Every git worktree has its own database, so a new one needs only the same two commands and no settings to copy. On Windows, use a terminal without administrator rights and a folder path in Latin letters: Postgres refuses to start otherwise.
+
 ## Documents
 
 - [Glossary](GLOSSARY.md): what the words mean here
@@ -20,6 +35,8 @@ The manuscript itself stays where the author writes it.
 - [Scope](docs/scope.md): what shaped the order of work, and what comes later
 - [Design](docs/design.md): how it looks and behaves
 - [Decisions](docs/adr): what was chosen, and what was rejected
+- [Code style](docs/code-style.md): how the code is written
+- [Going online](docs/setup.md): the accounts and settings behind the public address
 
 ## Licence
 
