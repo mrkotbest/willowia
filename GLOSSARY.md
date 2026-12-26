@@ -28,6 +28,14 @@ _Avoid_: Entry, item, page
 A short named fact on a card, such as age or profession. A new card starts with the fields of the newest card in its section, and from then on they are its own.
 _Avoid_: Attribute, property
 
+**Text**:
+A named passage on a card, such as appearance or secret, written in full sentences. Like a field, it belongs to that card alone.
+_Avoid_: Description, note, paragraph
+
+**Summary**:
+The short line under a card's name that says who or what it is.
+_Avoid_: Role, subtitle
+
 **Tag**:
 A short label the author puts on cards to group them across sections.
 _Avoid_: Label, mark
