@@ -21,7 +21,7 @@ The repository is public; the author's book is not. Her cards, names, pictures a
 
 ## Two doors, one set of rules
 
-The site and the MCP endpoint call the same operations. A new operation on a book ships through both, and its MCP description is written for an assistant that knows only this one tool. Two exceptions: until ticket #10 is done, operations on sections and cards ship on the site only, because assistants must not touch them before trash and history exist; and downloading a book stays on the site.
+The site and the MCP endpoint call the same operations. A new operation on a book ships through both, and its MCP description is written for an assistant that knows only this one tool. Two exceptions: until ticket #10 is done, what #7, #8, #9 and #26 build ships on the site only, because assistants must not touch a book before trash and history exist; and downloading a book stays on the site.
 
 ## Every screen
 
