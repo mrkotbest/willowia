@@ -11,7 +11,7 @@ Four choices shaped that order:
 - **The mockup is completed first**, and design is discussed only there. The foundation, login and the ChatGPT connection do not wait for it.
 - **Signing in through ChatGPT comes before the interface**, because it is the largest unknown. If it fails, little has been built on it.
 - **Trash and history come before assistants touch cards**, because an assistant edits without asking.
-- **Daily private copies start right after pictures**, before much real text has gathered.
+- **Daily private copies can start as soon as pictures exist**, and must run before the author moves her material in.
 
 Moving existing material in from Word is the assistant's work, not an import feature.
 
