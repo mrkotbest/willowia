@@ -4,6 +4,8 @@ Use the terms of `GLOSSARY.md` in code, interface and tickets. Before changing t
 
 Write code by `docs/code-style.md`.
 
+Next.js is newer than your training: its documentation for the installed version is in `node_modules/next/dist/docs/`.
+
 ## Private material
 
 The repository is public; the author's book is not. Her cards, names, pictures and texts stay in `private/`, which git ignores. Tests, demos, screenshots and tickets use invented characters.

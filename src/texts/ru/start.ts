@@ -1,0 +1,5 @@
+import type { start as english } from '../en/start.ts';
+
+export const start: typeof english = {
+  tagline: 'Место для всего, что окружает ваш роман.',
+};
