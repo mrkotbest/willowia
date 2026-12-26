@@ -8,7 +8,7 @@ The mockup still grows with the author's remarks. Completing it, with every feat
 
 - **Shelf**: books as covers, with a place to add one. A cover is a picture or a colour with willow branches.
 - **Rail**: sections and boards as bookmarks along the left edge of the book, each list ending with its own "add". Bookmarks across the top were rejected: they leave no convenient place for new sections. On a phone the rail becomes a scrolling row above the page.
-- **Section**: portraits in a grid or paper slips, set per section. Characters start with portraits, all others with slips.
+- **Section**: portraits in a grid or paper slips, set per section. Characters start with portraits, all others with slips. The section's settings hold its name, this choice and the starting set for new cards.
 - **Card**: the section's contents on the left page, the card on the right. The card reads top to bottom: portrait beside name, summary, fields and tags, then texts, then links, then mentions. Fields, tags and texts are separate groups with their own headings, because without them the author could not tell one from another. A side column for links was rejected, because it left the page half empty.
 - **Board**: round portraits and paper slips joined by curved threads. It zooms and pans. Plot events run below it, and choosing one shows the links as they stand at that event. A board opens at the latest event.
 - Rail and contents can be dragged wider or narrower, and the rail can be hidden.

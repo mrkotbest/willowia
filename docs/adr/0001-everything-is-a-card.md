@@ -1,6 +1,6 @@
 # Everything is a card
 
-A book holds sections, sections hold cards, and any card links to any other. Characters, events, places and notes are not separate types in the model: they are cards in different sections, and each card carries its own fields and texts. The author wants to create sections of her own, and an assistant works better with one small set of operations than with a set per type.
+A book holds sections, sections hold cards, and any card links to any other. Characters, events, places and notes are not separate types in the model: they are cards in different sections, and each card carries its own fields and texts. A section only holds the starting set a new card is given; changing the set leaves existing cards alone, and removing a field from one card leaves the others alone. The author wants to create sections of her own, and an assistant works better with one small set of operations than with a set per type.
 
 Rejected: a dedicated model for each type, which gives stricter data but needs new code for every section the author thinks of.
 
