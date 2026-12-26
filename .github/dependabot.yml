@@ -1,0 +1,32 @@
+version: 2
+
+multi-ecosystem-groups:
+  weekly:
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Berlin
+    commit-message:
+      prefix: build
+
+updates:
+  - package-ecosystem: npm
+    directory: /
+    patterns: ["*"]
+    multi-ecosystem-group: weekly
+    ignore:
+      # The linter reads TypeScript up to 6.0 only.
+      - dependency-name: typescript
+        versions: [">=6.1.0"]
+      # Follows the Node version the site runs on.
+      - dependency-name: "@types/node"
+        update-types: [version-update:semver-major]
+      # Follows the Postgres version of the production database.
+      - dependency-name: embedded-postgres
+        update-types: [version-update:semver-major]
+
+  - package-ecosystem: github-actions
+    directory: /
+    patterns: ["*"]
+    multi-ecosystem-group: weekly

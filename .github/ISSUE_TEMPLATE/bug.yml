@@ -1,0 +1,24 @@
+name: Something is wrong
+description: Willowia does not do what it should
+labels: [needs-triage]
+body:
+  - type: markdown
+    attributes:
+      value: This repository is public. Use invented characters and leave out texts and pictures from a real book.
+  - type: textarea
+    id: steps
+    attributes:
+      label: What did you do?
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: input
+    id: place
+    attributes:
+      label: Where?
+      description: Computer or phone, browser, or the assistant you used
