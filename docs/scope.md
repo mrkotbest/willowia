@@ -13,7 +13,7 @@ Four choices shaped that order:
 - **Trash and history come before assistants touch cards**, because an assistant edits without asking.
 - **Daily private copies can start as soon as pictures exist**, and must run before the author moves her material in.
 
-Tickets #3 to #6 and the second half of #4 are built one at a time with `/implement`, because each needs a person. The rest runs with `/implement-spec`, except #13 and #23: the private copy needs the live site and an account, and accepting is the author's.
+Tickets #3 to #6 and #25 are built one at a time with `/implement`, because each needs a person. The rest runs with `/implement-spec`, except #13 and #23: the private copy needs the live site and an account, and accepting is the author's.
 
 Moving existing material in from Word is the assistant's work, not an import feature.
 
