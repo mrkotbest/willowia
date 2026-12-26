@@ -17,7 +17,7 @@ The text of the chapters, kept by the author outside Willowia.
 _Avoid_: Book, document
 
 **Section**:
-A named group of cards in a book. All sections of a book stand on one level. A new book starts with Characters, Plot, World, Terms and Notes; the author renames, removes and adds sections freely, except that Plot always stays.
+A named group of cards in a book. All sections of a book stand on one level. A new book starts with Characters, Plot, World, Terms and Notes; the author renames, removes and adds sections freely, except that Plot always stays. A section has a **starting set** of fields and text headings, which the author can change.
 _Avoid_: Category, module, folder
 
 **Card**:
@@ -25,7 +25,7 @@ One thing the author keeps track of: a character, an event, a place, a note. Eve
 _Avoid_: Entry, item, page
 
 **Field**:
-A short named fact on a card, such as age or profession. A new card starts with the fields of the newest card in its section, and from then on they are its own.
+A short named fact on a card, such as age or profession. A new card gets the starting set of its section; from then on its fields are its own, and any or all can be removed.
 _Avoid_: Attribute, property
 
 **Text**:
