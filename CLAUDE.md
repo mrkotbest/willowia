@@ -4,6 +4,8 @@ Use the terms of `GLOSSARY.md` in code, interface and tickets. Before changing t
 
 Write code by `docs/code-style.md`.
 
+Next.js is newer than your training: its documentation for the installed version is in `node_modules/next/dist/docs/`.
+
 ## Private material
 
 The repository is public; the author's book is not. Her cards, names, pictures and texts stay in `private/`, which git ignores. Tests, demos, screenshots and tickets use invented characters.
@@ -31,7 +33,15 @@ Works with a keyboard alone, including whatever can be dragged, and is checked a
 
 Only `main` migrates the production database. Previews and tests use databases of their own, and a test that finds no database fails instead of being skipped.
 
+## Going online
+
+The site is published only by merging into `main`, and a preview only by pushing a branch. The skills `deploy-to-vercel` and `vercel-cli-with-tokens` describe other ways; do not use those here.
+
 ## Agent skills
+
+### Installed skills
+
+Where each one comes from and what was changed in it: `docs/agents/skills.md`.
 
 ### Issue tracker
 

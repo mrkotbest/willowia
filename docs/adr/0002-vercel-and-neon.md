@@ -10,3 +10,5 @@ Rejected:
 - **Cloudflare Workers with D1**: the free plan allows 10 ms of CPU per request, which server rendering and login can exceed, and D1 ties the data layer to one vendor.
 
 Vercel's free plan is for non-commercial use, so charging money means a paid plan or a move. Its terms also allow training AI on content unless the team opts out, so we opt out.
+
+How production, previews and tests are kept apart is in [0005](0005-two-databases-and-a-local-one.md).

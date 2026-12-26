@@ -39,4 +39,4 @@ Not planned: synchronising changes would complicate everything else.
 
 ## Development tools
 
-Installed for this project once the app exists: the skills `frontend-design`, `shadcn`, `vercel-react-best-practices`, `react-flow`, `supabase-postgres-best-practices`, and the MCP server `next-devtools`. `impeccable` and `taste-skill` were rejected: one downloads a binary, the other installs its own hook.
+Installed for this project, with their sources in `docs/agents/skills.md`: the skills `frontend-design`, `shadcn`, `vercel-react-best-practices`, `react-flow`, `supabase-postgres-best-practices`, the other skills of Vercel and Next.js, and the MCP server `next-devtools`. `impeccable` and `taste-skill` were rejected: one downloads a binary, the other installs its own hook.

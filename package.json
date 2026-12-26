@@ -1,0 +1,40 @@
+{
+  "name": "willowia",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "dev": "node tools/develop.ts",
+    "build": "next build",
+    "start": "next start",
+    "migrate": "node tools/migrate.ts",
+    "lint": "eslint --max-warnings 0",
+    "lint:fix": "eslint --fix",
+    "typecheck": "tsc",
+    "test": "vitest run",
+    "check": "npm run lint && npm run typecheck && npm run test && npm run build"
+  },
+  "dependencies": {
+    "@vercel/functions": "4.0.8",
+    "kysely": "0.29.10",
+    "next": "16.5.3",
+    "pg": "8.23.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@stylistic/eslint-plugin": "6.1.1",
+    "@types/node": "24.19.5",
+    "@types/pg": "8.23.1",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "embedded-postgres": "18.7.0-beta.19",
+    "eslint": "10.17.0",
+    "eslint-config-next": "16.5.3",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.77.0",
+    "vitest": "5.1.2"
+  }
+}

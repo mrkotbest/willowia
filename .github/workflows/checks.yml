@@ -1,0 +1,43 @@
+name: Checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: package.json
+          cache: npm
+      # A database remembers a migration by its name only, so a change to a merged one would never reach it.
+      - name: Merged migrations are unchanged
+        if: github.event_name == 'pull_request'
+        run: |
+          changed=$(git diff --no-renames --diff-filter=a --name-only HEAD^1 HEAD -- src/database/migrations)
+
+          if [ -n "$changed" ]; then
+            echo "These migrations are already merged, add a new one instead:"
+            echo "$changed"
+            exit 1
+          fi
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build

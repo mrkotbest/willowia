@@ -1,0 +1,57 @@
+:root {
+  color-scheme: light dark;
+  --page: #fafbf7;
+  --text: #1f291f;
+  --willow: #3f6b3a;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #131913;
+    --text: #e4eadf;
+    --willow: #9fcb94;
+  }
+}
+
+html {
+  font-size: 100%;
+}
+
+@media (min-width: 64rem) {
+  html {
+    font-size: clamp(0.875rem, 0.4vw + 0.55rem, 1rem);
+  }
+}
+
+body {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  margin: 0;
+  padding: 2rem 1.25rem;
+  background: var(--page);
+  color: var(--text);
+  font-family: ui-serif, Georgia, 'Times New Roman', serif;
+  line-height: 1.6;
+}
+
+main {
+  width: 100%;
+  max-width: 50rem;
+  text-align: center;
+}
+
+h1 {
+  margin: 0 0 1.5rem;
+  color: var(--willow);
+  font-size: clamp(2.5rem, 9vw, 4.5rem);
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+p {
+  margin: 0.5rem 0;
+  font-size: 1.25rem;
+  text-wrap: balance;
+}
