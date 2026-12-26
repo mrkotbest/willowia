@@ -20,3 +20,17 @@ The repository is public; the author's book is not. Her cards, names, pictures a
 ## Two doors, one set of rules
 
 The site and the MCP endpoint call the same operations. A new operation on a book ships through both, and its MCP description is written for an assistant that knows only this one tool.
+
+## Agent skills
+
+### Issue tracker
+
+Issues and specs live in GitHub Issues. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The five default labels. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: one glossary and one set of ADRs at the root. See `docs/agents/domain.md`.
