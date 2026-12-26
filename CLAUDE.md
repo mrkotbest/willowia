@@ -31,7 +31,15 @@ Works with a keyboard alone, including whatever can be dragged, and is checked a
 
 Only `main` migrates the production database. Previews and tests use databases of their own, and a test that finds no database fails instead of being skipped.
 
+## Going online
+
+The site is published only by merging into `main`, and a preview only by pushing a branch. The skills `deploy-to-vercel` and `vercel-cli-with-tokens` describe other ways; do not use those here.
+
 ## Agent skills
+
+### Installed skills
+
+Where each one comes from and what was changed in it: `docs/agents/skills.md`.
 
 ### Issue tracker
 
