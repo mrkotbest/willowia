@@ -1,10 +1,10 @@
 import { existsSync } from 'node:fs';
 import { cp, mkdir, readdir, rename, rm } from 'node:fs/promises';
-import { createServer } from 'node:net';
 import { join } from 'node:path';
 import EmbeddedPostgres from 'embedded-postgres';
 import { log } from '../src/log.ts';
 import { isRunning, stopLeftovers } from './leftovers.ts';
+import { findPort } from './port.ts';
 import { shutDown } from './shutdown.ts';
 
 const ROOT: string = join(import.meta.dirname, '..', '.postgres');
@@ -159,26 +159,5 @@ function createPostgres(directory: string, port: number, onLog: (message: string
     onError: function report(error: unknown): void {
       log.error('Postgres reported an error', error);
     },
-  });
-}
-
-function findPort(): Promise<number> {
-  return new Promise(function find(resolve, reject): void {
-    const server = createServer();
-
-    server.once('error', reject);
-    server.listen(0, '127.0.0.1', function listening(): void {
-      const address = server.address();
-
-      server.close(function closed(): void {
-        if (address !== null && typeof address === 'object') {
-          resolve(address.port);
-
-          return;
-        }
-
-        reject(new Error('Could not find a free port'));
-      });
-    });
   });
 }

@@ -2,7 +2,7 @@
 
 A workspace for everything around a novel: its characters, plot, world, terms and notes. In Russian and English.
 
-**Status:** just started. An empty page is online at <https://willowia.vercel.app>; the features below are designed, not built yet.
+**Status:** just started. A start page is online at <https://willowia.vercel.app>; the features below are designed, not built yet.
 
 ## What it will do
 
@@ -24,7 +24,11 @@ npm run dev
 
 Then open the address it prints, usually <http://localhost:3000>. The first start takes a little longer, because it sets up a Postgres database inside the project folder. It lives in `.postgres/`, which git ignores; delete that folder to start over.
 
-`npm run check` runs everything a pull request must pass: formatting, types, tests and a build.
+`npm run check` runs everything a pull request must pass: formatting, types, tests, a build and browser tests. The browsers for the last step are installed once:
+
+```
+npx playwright install chromium webkit
+```
 
 Every git worktree has its own database, so a new one needs only the same two commands and no settings to copy. On Windows, use a terminal without administrator rights and a folder path in Latin letters: Postgres refuses to start otherwise.
 

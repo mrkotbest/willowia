@@ -33,7 +33,7 @@ const russian = [
 ];
 
 export default defineConfig([
-  globalIgnores(['.claude/', 'private/', '.next/', '.postgres/', '.vercel/']),
+  globalIgnores(['.claude/', 'private/', '.next/', '.postgres/', '.playwright/', '.vercel/']),
   nextVitals,
   nextTypescript,
   {
