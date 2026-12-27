@@ -1,4 +1,4 @@
-// What an operation answers when the request is at fault. The message is for whoever asked, an assistant reads it as it is.
+// What an operation answers when the request is at fault. Its message is meant for whoever asked, assistants included.
 export class Refusal extends Error {
   constructor(message: string) {
     super(message);

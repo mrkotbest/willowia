@@ -1,10 +1,12 @@
 import { randomUUID } from 'node:crypto';
 import type { ClientOptions } from '@modelcontextprotocol/client';
-import { afterAll, beforeAll, describe, expect, inject, it, vi } from 'vitest';
-import { call, connectAssistant, ENDPOINT, grant } from '../../../tools/assistant.ts';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { call, connectAssistant, ENDPOINT, grant, prepareEndpoint } from '../../../tools/assistant.ts';
 import { startWorkOS } from '../../../tools/workos.ts';
+import type { WorkOS } from '../../../tools/workos.ts';
 import { getDatabase } from '../../database/database.ts';
 import { enterAuthor } from '../../operations/authors.ts';
+import { GET as describeAccess } from '../.well-known/oauth-protected-resource/mcp/route.ts';
 
 const VERSIONS: [string, ClientOptions][] = [
   ['2026-07-28', { versionNegotiation: { mode: { pin: '2026-07-28' } } }],
@@ -29,15 +31,10 @@ const LIST: string = JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list
 const CHALLENGE: string = 'resource_metadata="https://willowia.test/.well-known/oauth-protected-resource/mcp"';
 
 describe('the endpoint for assistants', function () {
-  let workos: Awaited<ReturnType<typeof startWorkOS>>;
+  let workos: WorkOS;
 
   beforeAll(async function () {
-    workos = await startWorkOS();
-    vi.stubEnv('DATABASE_URL', inject('databaseUrl'));
-
-    for (const [name, value] of Object.entries(workos.variables)) {
-      vi.stubEnv(name, value);
-    }
+    workos = await prepareEndpoint();
   });
 
   afterAll(async function () {
@@ -59,8 +56,11 @@ describe('the endpoint for assistants', function () {
     expect(content).toEqual([{ type: 'text', text: expect.stringContaining('"name":"Winter Post"') as string }]);
   });
 
-  async function ask(token?: string, method: string = 'POST'): Promise<Response> {
+  async function ask(token?: string, method: string = 'POST', origin?: string): Promise<Response> {
     const headers: Record<string, string> = { 'Content-Type': 'application/json', 'Accept': 'application/json, text/event-stream' };
+
+    if (origin !== undefined)
+      headers.Origin = origin;
 
     if (token !== undefined)
       headers.Authorization = `Bearer ${token}`;
@@ -73,6 +73,18 @@ describe('the endpoint for assistants', function () {
 
     expect(response.status).toBe(401);
     expect(response.headers.get('WWW-Authenticate')).toContain(CHALLENGE);
+  });
+
+  it('says where to ask for a permission, and for one that can be renewed', async function () {
+    const response = describeAccess(new Request('https://willowia.test/.well-known/oauth-protected-resource/mcp'));
+
+    expect(await response.json()).toEqual({
+      resource: ENDPOINT,
+      resource_name: 'Willowia',
+      authorization_servers: [workos.variables.WORKOS_AUTHKIT_DOMAIN],
+      bearer_methods_supported: ['header'],
+      scopes_supported: ['offline_access'],
+    });
   });
 
   it.each(FOREIGN)('refuses a token %s', async function (_name: string, claims) {
@@ -117,10 +129,15 @@ describe('the endpoint for assistants', function () {
     logged.mockRestore();
   });
 
-  it('refuses a page of another site', async function () {
-    const headers = { Origin: 'https://elsewhere.test', Authorization: `Bearer ${workos.sign(grant(`user_${randomUUID()}`))}` };
-    const response = await call(ENDPOINT, { method: 'POST', headers, body: LIST });
+  it.each(['https://willowia.test', 'https://chatgpt.com', 'https://claude.ai'])('serves requests that name %s as their origin', async function (origin: string) {
+    expect((await ask(workos.sign(grant(`user_${randomUUID()}`)), 'POST', origin)).status).toBe(200);
+  });
 
-    expect(response.status).toBe(403);
+  it('refuses a page of another site, and logs which', async function () {
+    const logged = vi.spyOn(console, 'info').mockImplementation(function () {});
+
+    expect((await ask(workos.sign(grant(`user_${randomUUID()}`)), 'POST', 'https://elsewhere.test')).status).toBe(403);
+    expect(logged).toHaveBeenCalledWith(expect.stringContaining('https://elsewhere.test'));
+    logged.mockRestore();
   });
 });

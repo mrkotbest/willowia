@@ -89,7 +89,7 @@ Google deletes a client that nobody has used for six months.
 
 ## Assistants
 
-Steps 34 and 35 are for Production only: Vercel closes previews to visitors, so no assistant reaches one. Step 36 is done in both environments, and a build without it fails.
+Steps 34 to 36 come before the pull request that lets assistants in is merged: without step 36 the build on Vercel fails, and the site stays as it was. Steps 34 and 35 are for Production only, because Vercel closes previews to visitors and no assistant reaches one. Step 36 is done in both environments.
 
 34. In WorkOS, **Connect → Configuration**: switch **Client ID Metadata Document** on. Leave **Dynamic Client Registration** off: ChatGPT and Claude do without it, and through it every connection would leave one more application behind.
 35. On the same page, under **MCP resource indicators**, add `https://willowia.vercel.app/mcp` and choose **Set as default** in the menu beside it. Without it Willowia turns every assistant away. Leave **External Sign-in URI** empty.

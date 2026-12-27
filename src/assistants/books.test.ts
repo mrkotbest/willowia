@@ -1,27 +1,22 @@
 import { randomUUID } from 'node:crypto';
 import type { CallToolResult, Client } from '@modelcontextprotocol/client';
 import { afterAll, beforeAll, beforeEach, describe, expect, inject, it, vi } from 'vitest';
-import { connectAssistant, grant } from '../../tools/assistant.ts';
-import { startWorkOS } from '../../tools/workos.ts';
+import { connectAssistant, grant, prepareEndpoint } from '../../tools/assistant.ts';
+import type { WorkOS } from '../../tools/workos.ts';
 import { connect } from '../database/database.ts';
 import type { Database } from '../database/database.ts';
 import { enterAuthor } from '../operations/authors.ts';
 import { addBook, listBooks } from '../operations/books.ts';
 
 describe('an assistant', function () {
-  let workos: Awaited<ReturnType<typeof startWorkOS>>;
+  let workos: WorkOS;
   let database: Database;
   let anna: string;
   let assistant: Client;
 
   beforeAll(async function () {
-    workos = await startWorkOS();
+    workos = await prepareEndpoint();
     database = connect(inject('databaseUrl'));
-    vi.stubEnv('DATABASE_URL', inject('databaseUrl'));
-
-    for (const [name, value] of Object.entries(workos.variables)) {
-      vi.stubEnv(name, value);
-    }
   });
 
   afterAll(async function () {
@@ -75,7 +70,7 @@ describe('an assistant', function () {
   it('is told which tools only read, and that none of these deletes or leaves Willowia', async function () {
     const { tools } = await assistant.listTools();
 
-    expect(tools.map(function describe({ name, title, annotations }) {
+    expect(tools.map(function hint({ name, title, annotations }) {
       return { name, title, ...annotations };
     })).toEqual([
       { name: 'list_books', title: 'List books', readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },

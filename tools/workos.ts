@@ -14,7 +14,7 @@ const HOST: string = '127.0.0.1';
 const KEY: string = 'stand-in';
 const LIFETIME: number = 300;
 
-interface WorkOS {
+export interface WorkOS {
   variables: Record<string, string>;
   sign(claims: object): string;
   stop(): Promise<void>;
@@ -169,10 +169,16 @@ function describeAuthKit(address: string): object {
 
 function permit(body: URLSearchParams, issuer: string, key: KeyObject): object {
   const address: string = body.get('code') ?? body.get('refresh_token') ?? '';
-  const now: number = Math.floor(Date.now() / 1000);
-  const claims = { iss: issuer, aud: body.get('resource'), sub: identify(address), client_id: body.get('client_id'), iat: now, exp: now + LIFETIME };
+  const claims = describePermission(issuer, body.get('resource') ?? '', identify(address), body.get('client_id') ?? '');
 
   return { access_token: sign(claims, key), refresh_token: address, token_type: 'Bearer', expires_in: LIFETIME };
+}
+
+// What WorkOS writes into the token of an assistant that an author has let in.
+export function describePermission(issuer: string, audience: string, account: string, client: string): Record<string, unknown> {
+  const now: number = Math.floor(Date.now() / 1000);
+
+  return { iss: issuer, aud: audience, sub: account, client_id: client, iat: now, exp: now + LIFETIME };
 }
 
 function identify(address: string): string {

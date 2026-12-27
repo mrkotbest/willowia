@@ -1,22 +1,30 @@
 import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client';
 import type { ClientOptions } from '@modelcontextprotocol/client';
+import { inject, vi } from 'vitest';
 import { DELETE, GET, POST } from '../src/app/mcp/route.ts';
+import { describePermission, startWorkOS } from './workos.ts';
+import type { WorkOS } from './workos.ts';
 
 export const ENDPOINT: string = 'https://willowia.test/mcp';
 
 const METHODS: Record<string, (request: Request) => Promise<Response>> = { DELETE, GET, POST };
 const CURRENT: ClientOptions = { versionNegotiation: { mode: { pin: '2026-07-28' } } };
-const LIFETIME: number = 300;
 
-// What AuthKit writes into the token of an assistant that an author let in.
+// Surrounds the endpoint with the database of the tests and the stand-in for WorkOS.
+export async function prepareEndpoint(): Promise<WorkOS> {
+  const workos = await startWorkOS();
+
+  vi.stubEnv('DATABASE_URL', inject('databaseUrl'));
+
+  for (const [name, value] of Object.entries(workos.variables)) {
+    vi.stubEnv(name, value);
+  }
+
+  return workos;
+}
+
 export function grant(account: string): Record<string, unknown> {
-  return {
-    iss: process.env.WORKOS_AUTHKIT_DOMAIN,
-    aud: ENDPOINT,
-    sub: account,
-    client_id: 'https://assistant.test/client.json',
-    exp: Math.floor(Date.now() / 1000) + LIFETIME,
-  };
+  return describePermission(process.env.WORKOS_AUTHKIT_DOMAIN ?? '', ENDPOINT, account, 'https://assistant.test/client.json');
 }
 
 // A test client that calls the endpoint itself, without a network between them.

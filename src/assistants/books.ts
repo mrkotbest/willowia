@@ -1,7 +1,7 @@
 import type { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
-import { addBook, listBooks, readBook } from '../operations/books.ts';
-import { act } from './act.ts';
+import { addBook, listBooks, LONGEST_NAME, readBook } from '../operations/books.ts';
+import { serveAuthor } from './serve-author.ts';
 
 const BOOK = z.object({ id: z.string(), name: z.string() });
 
@@ -20,19 +20,19 @@ export function offerBooks(server: McpServer, account: string): void {
     outputSchema: z.object({ books: z.array(BOOK) }),
     annotations: READING,
   }, async function list() {
-    return act(account, async function list(database, author: string) {
+    return serveAuthor(account, async function (database, author: string) {
       return { books: await listBooks(database, author) };
     });
   });
 
   server.registerTool('read_book', {
     title: 'Read a book',
-    description: 'Shows how one of the author\'s books in Willowia is built: its name and its sections in order, such as characters, plot, world, terms and notes.',
-    inputSchema: z.object({ id: z.string().describe('The id of the book, not its name; the list of books gives it') }),
+    description: 'Shows how one book in Willowia is built. Willowia is a workspace where an author keeps everything around a novel except the text of its chapters. Gives the name of the book and its sections in order, such as characters, plot, world, terms and notes.',
+    inputSchema: z.object({ id: z.string().describe('The id Willowia gave the book when it was added or listed. Its name does not work here') }),
     outputSchema: BOOK.extend({ sections: z.array(SECTION) }),
     annotations: READING,
   }, async function read({ id }) {
-    return act(account, async function read(database, author: string) {
+    return serveAuthor(account, async function (database, author: string) {
       return readBook(database, author, id);
     });
   });
@@ -40,11 +40,11 @@ export function offerBooks(server: McpServer, account: string): void {
   server.registerTool('add_book', {
     title: 'Add a book',
     description: 'Adds a new book to Willowia, where the author keeps everything around a novel. The book gets sections for characters, plot, world, terms and notes, named in the author\'s language, and shows on the site at once. Every call adds one more book, also under a name that is already there.',
-    inputSchema: z.object({ name: z.string().describe('The name exactly as the author gave it, never translated: one line of up to 200 characters') }),
+    inputSchema: z.object({ name: z.string().describe(`The name exactly as the author gave it, never translated: one line of up to ${LONGEST_NAME} characters`) }),
     outputSchema: BOOK,
     annotations: ADDING,
   }, async function add({ name }) {
-    return act(account, async function add(database, author: string) {
+    return serveAuthor(account, async function (database, author: string) {
       return addBook(database, author, name);
     });
   });

@@ -9,7 +9,7 @@ const FAULT: string = 'Willowia failed on its own side, and something may have b
 
 // Does something with the books of the author who let the assistant in.
 // An assistant is told what it can put right; of any other failure it learns only that there was one.
-export async function act<Result extends object>(account: string, work: (database: Database, author: string) => Promise<Result>): Promise<{ structuredContent: Result }> {
+export async function serveAuthor<Result extends object>(account: string, work: (database: Database, author: string) => Promise<Result>): Promise<{ structuredContent: Result }> {
   try {
     const database = getDatabase();
     const author: string | undefined = await findAuthor(database, account);

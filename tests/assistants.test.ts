@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { connectAssistant } from './assistant.ts';
+import { connectThroughLogin } from './assistant.ts';
 import { inventAddress, signIn } from './sign-in.ts';
 
 test.use({ locale: 'en-GB' });
@@ -9,7 +9,7 @@ test('an assistant is let in once, and the book it adds shows on the site', asyn
 
   await signIn(page, address);
 
-  const assistant = await connectAssistant(page, baseURL ?? '', address);
+  const assistant = await connectThroughLogin(page, baseURL ?? '', address);
 
   expect((await assistant.callTool({ name: 'list_books' })).structuredContent).toEqual({ books: [] });
   await assistant.callTool({ name: 'add_book', arguments: { name: 'Winter Post' } });

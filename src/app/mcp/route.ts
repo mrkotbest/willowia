@@ -3,13 +3,19 @@ import { admit } from '../../assistants/access.ts';
 import { createServer } from '../../assistants/server.ts';
 import { log } from '../../log.ts';
 
+// The sites of assistants, in case one of them calls from its own pages. Any other site has no business here.
+const ORIGINS: string[] = ['chatgpt.com', 'claude.ai', 'claude.com'];
+
 const handler = createMcpHandler(createServer, { onerror: report });
 
 async function answer(request: Request): Promise<Response> {
-  const foreign = originValidationResponse(request, [new URL(request.url).hostname]);
+  const foreign = originValidationResponse(request, [new URL(request.url).hostname, ...ORIGINS]);
 
-  if (foreign !== undefined)
+  if (foreign !== undefined) {
+    log.info(`A request to the endpoint for assistants came from ${request.headers.get('Origin')} and was refused`);
+
     return foreign;
+  }
 
   const access = await admit(request);
 
