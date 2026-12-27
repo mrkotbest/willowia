@@ -1,11 +1,12 @@
 export const privacy = {
   heading: 'Privacy',
-  account: 'Signing in is handled by WorkOS. It keeps your email address, your name and records of when you signed in.',
+  account: 'Signing in is handled by WorkOS. It keeps your email address, your name, your profile picture if there is one, and records of when you signed in, from which IP address and with which browser.',
   google: 'If you sign in with Google, Google passes on your email address, name and profile picture. They serve only to sign you in.',
-  books: 'Willowia keeps your books, the language you chose and the number of your account at WorkOS. The database is run by Neon in Frankfurt, the site by Vercel.',
+  books: 'Willowia keeps your books, the language you chose, that of your browser and the number of your account at WorkOS. The database is run by Neon in Frankfurt, the site by Vercel.',
+  logs: 'Vercel records requests to the site for a short time: the address of the page and the browser it was opened with.',
   access: 'Other authors cannot see your books. Whoever runs the site has access to the database.',
   use: 'Nothing is sold, used for advertising or passed on to anyone but the services named here.',
-  cookies: 'Cookies keep you signed in and remember your language and theme. There are no others from Willowia.',
+  cookies: 'Cookies keep you signed in and remember your language and theme. The one for signing in holds your email address, name and picture address, encrypted. There are no others from Willowia.',
   removal: 'To have your account and books deleted, write to the person who invited you.',
   back: 'To the start page',
 };

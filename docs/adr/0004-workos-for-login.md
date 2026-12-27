@@ -17,7 +17,7 @@ Our database keeps the WorkOS identifier of an account, the languages of the int
 
 An invitation is made for the organisation Willowia. An invitation without one can be accepted with any address, so whoever is given the link gets in; with one, an address at Gmail and similar services has to be the invited one. Any other domain lets in every address of that domain.
 
-Google publishes an app only with a link to a privacy policy, so the site has the page `/privacy`. It says what is kept, by whom, and how to have it deleted; a change to what is kept changes the page too. Rejected: leaving the app in Google's testing mode, where everyone who signs in with Google has to be put on a second list besides the invitation.
+Google publishes an app only with a link to a privacy policy, so the site has the page `/privacy`. It says what is kept, by whom, and how to have it deleted; a change to what is kept or who receives it changes the page too. Rejected: leaving the app in Google's testing mode, where everyone who signs in with Google has to be put on a second list besides the invitation.
 
 Work and browser tests sign in through a small stand-in for WorkOS that runs on the same computer. The site has no code for it: the variables of the WorkOS library lead there, and on Vercel the site refuses to answer while one of them is set. Rejected:
 
