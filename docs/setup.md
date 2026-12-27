@@ -87,4 +87,17 @@ Google deletes a client that nobody has used for six months.
 32. On a preview, with an address that was not invited: nobody gets in. By email the person is told to wait for a code, and none comes. Google has not been tried this way: note what happens in `docs/adr/0004-workos-for-login.md`.
 33. After the merge, at the public address, with an address invited in Production: the same as in step 31. Only here does Google use our own client.
 
+## Assistants
+
+Steps 34 and 35 are for Production only: Vercel closes previews to visitors, so no assistant reaches one. Step 36 is done in both environments, and a build without it fails.
+
+34. In WorkOS, **Connect → Configuration**: switch **Client ID Metadata Document** on. Leave **Dynamic Client Registration** off: ChatGPT and Claude do without it, and through it every connection would leave one more application behind.
+35. On the same page, under **MCP resource indicators**, add `https://willowia.vercel.app/mcp` and choose **Set as default** in the menu beside it. Without it Willowia turns every assistant away. Leave **External Sign-in URI** empty.
+36. **Developer → Domains → AuthKit** shows a domain that ends with `.authkit.app`. In Vercel add the variable `WORKOS_AUTHKIT_DOMAIN`: `https://`, the domain, and nothing after it. Production gets the domain of Production, Preview that of Staging.
+
+Then the author connects an assistant, once. She has to have signed in on the site before.
+
+37. **ChatGPT**, in a browser and not on the phone: <https://chatgpt.com/plugins>, the plus button, **Add custom MCP server**. Name `Willowia`, address `https://willowia.vercel.app/mcp`, authentication **OAuth**. After signing in, start a new chat. When the tools of Willowia change, press **Refresh** there and start a new chat again.
+38. **Claude**: <https://claude.ai/customize/connectors>, **Add → Add custom connector**, the same address, then **Connect**.
+
 **Never remove the Neon integration from Vercel.** That deletes both databases.

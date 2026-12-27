@@ -14,6 +14,7 @@ export default async function Page() {
         <p>{texts.account}</p>
         <p>{texts.google}</p>
         <p>{texts.books}</p>
+        <p>{texts.assistants}</p>
         <p>{texts.logs}</p>
         <p>{texts.access}</p>
         <p>{texts.use}</p>

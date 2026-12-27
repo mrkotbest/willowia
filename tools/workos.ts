@@ -1,10 +1,10 @@
-import { createHash, generateKeyPairSync, randomBytes, randomUUID, sign } from 'node:crypto';
+import { createHash, createSign, generateKeyPairSync, randomBytes, randomUUID } from 'node:crypto';
 import type { KeyObject } from 'node:crypto';
 import { once } from 'node:events';
 import { createServer } from 'node:http';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { json } from 'node:stream/consumers';
+import { json, text } from 'node:stream/consumers';
 import { log } from '../src/log.ts';
 
 // Everyone with such an address is invited, and nobody else.
@@ -16,6 +16,7 @@ const LIFETIME: number = 300;
 
 interface WorkOS {
   variables: Record<string, string>;
+  sign(claims: object): string;
   stop(): Promise<void>;
 }
 
@@ -23,6 +24,7 @@ interface WorkOS {
 // The site has no other way in: it believes this one only because its variables lead here.
 export async function startWorkOS(): Promise<WorkOS> {
   const { publicKey, privateKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
+  let address: string = '';
   let home: string = '/';
 
   async function answer(request: IncomingMessage, response: ServerResponse): Promise<void> {
@@ -33,8 +35,14 @@ export async function startWorkOS(): Promise<WorkOS> {
       authorize(url.searchParams, response);
     } else if (url.pathname === '/user_management/authenticate') {
       send(response, authenticate(await json(request) as Record<string, string>, privateKey));
-    } else if (url.pathname.startsWith('/sso/jwks/')) {
+    } else if (url.pathname.startsWith('/sso/jwks/') || url.pathname === '/oauth2/jwks') {
       send(response, { keys: [{ ...publicKey.export({ format: 'jwk' }), kid: KEY, alg: 'RS256', use: 'sig' }] });
+    } else if (url.pathname === '/.well-known/oauth-authorization-server') {
+      send(response, describeAuthKit(address));
+    } else if (url.pathname === '/oauth2/authorize') {
+      authorize(url.searchParams, response);
+    } else if (url.pathname === '/oauth2/token') {
+      send(response, permit(new URLSearchParams(await text(request)), address, privateKey));
     } else if (url.pathname === '/user_management/sessions/logout') {
       redirect(response, home);
     } else {
@@ -52,14 +60,22 @@ export async function startWorkOS(): Promise<WorkOS> {
   server.listen(0, HOST);
   await once(server, 'listening');
 
+  const port: string = String((server.address() as AddressInfo).port);
+
+  address = `http://${HOST}:${port}`;
+
   return {
     variables: {
       WORKOS_API_HOSTNAME: HOST,
-      WORKOS_API_PORT: String((server.address() as AddressInfo).port),
+      WORKOS_API_PORT: port,
       WORKOS_API_HTTPS: 'false',
       WORKOS_API_KEY: KEY,
+      WORKOS_AUTHKIT_DOMAIN: address,
       WORKOS_CLIENT_ID: KEY,
       WORKOS_COOKIE_PASSWORD: randomBytes(32).toString('hex'),
+    },
+    sign(claims: object): string {
+      return sign(claims, privateKey);
     },
     async stop(): Promise<void> {
       const closed = once(server, 'close');
@@ -110,7 +126,7 @@ function drawForm(parameters: URLSearchParams): string {
 // The code and the refresh token are the address itself, so nothing has to be remembered between requests.
 function authenticate(body: Record<string, string>, key: KeyObject): object {
   const address: string = body.code ?? body.refresh_token ?? '';
-  const id: string = `user_${createHash('sha256').update(address).digest('hex').slice(0, 26)}`;
+  const id: string = identify(address);
   const now: string = new Date().toISOString();
 
   return {
@@ -135,12 +151,44 @@ function authenticate(body: Record<string, string>, key: KeyObject): object {
   };
 }
 
+// The part of WorkOS that assistants are sent to: it tells them where an author lets them in.
+function describeAuthKit(address: string): object {
+  return {
+    issuer: address,
+    authorization_endpoint: `${address}/oauth2/authorize`,
+    token_endpoint: `${address}/oauth2/token`,
+    jwks_uri: `${address}/oauth2/jwks`,
+    client_id_metadata_document_supported: true,
+    code_challenge_methods_supported: ['S256'],
+    grant_types_supported: ['authorization_code', 'refresh_token'],
+    response_types_supported: ['code'],
+    scopes_supported: ['email', 'offline_access', 'openid', 'profile'],
+    token_endpoint_auth_methods_supported: ['none'],
+  };
+}
+
+function permit(body: URLSearchParams, issuer: string, key: KeyObject): object {
+  const address: string = body.get('code') ?? body.get('refresh_token') ?? '';
+  const now: number = Math.floor(Date.now() / 1000);
+  const claims = { iss: issuer, aud: body.get('resource'), sub: identify(address), client_id: body.get('client_id'), iat: now, exp: now + LIFETIME };
+
+  return { access_token: sign(claims, key), refresh_token: address, token_type: 'Bearer', expires_in: LIFETIME };
+}
+
+function identify(address: string): string {
+  return `user_${createHash('sha256').update(address).digest('hex').slice(0, 26)}`;
+}
+
 function createToken(account: string, key: KeyObject): string {
   const now: number = Math.floor(Date.now() / 1000);
-  const claims = { sub: account, sid: `session_${randomUUID()}`, auth_time: now, iat: now, exp: now + LIFETIME };
+
+  return sign({ sub: account, sid: `session_${randomUUID()}`, auth_time: now, iat: now, exp: now + LIFETIME }, key);
+}
+
+function sign(claims: object, key: KeyObject): string {
   const content: string = `${encode({ alg: 'RS256', kid: KEY })}.${encode(claims)}`;
 
-  return `${content}.${sign('sha256', Buffer.from(content), key).toString('base64url')}`;
+  return `${content}.${createSign('sha256').update(content).sign(key, 'base64url')}`;
 }
 
 function encode(value: object): string {

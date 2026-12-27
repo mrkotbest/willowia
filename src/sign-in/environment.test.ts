@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { requireWorkOS } from './environment.ts';
 
-const KEYS = { WORKOS_CLIENT_ID: 'client', WORKOS_API_KEY: 'key', WORKOS_COOKIE_PASSWORD: 'x'.repeat(32) };
+const KEYS = { WORKOS_CLIENT_ID: 'client', WORKOS_API_KEY: 'key', WORKOS_COOKIE_PASSWORD: 'x'.repeat(32), WORKOS_AUTHKIT_DOMAIN: 'https://quiet-harbour-12.authkit.app' };
 
 describe('requireWorkOS', function () {
   it.each(['production', 'preview'])('refuses a stand-in for WorkOS in %s', function (environment: string) {
@@ -12,7 +12,7 @@ describe('requireWorkOS', function () {
     }
   });
 
-  it.each(['WORKOS_CLIENT_ID', 'WORKOS_API_KEY', 'WORKOS_COOKIE_PASSWORD'])('refuses a site on Vercel without %s', function (name: string) {
+  it.each(['WORKOS_CLIENT_ID', 'WORKOS_API_KEY', 'WORKOS_COOKIE_PASSWORD', 'WORKOS_AUTHKIT_DOMAIN'])('refuses a site on Vercel without %s', function (name: string) {
     for (const value of [undefined, '']) {
       expect(function () {
         requireWorkOS({ ...KEYS, VERCEL_ENV: 'production', [name]: value });
@@ -24,6 +24,18 @@ describe('requireWorkOS', function () {
     expect(function () {
       requireWorkOS({ ...KEYS, VERCEL_ENV: 'production', WORKOS_COOKIE_PASSWORD: 'x'.repeat(31) });
     }).toThrow('WORKOS_COOKIE_PASSWORD');
+  });
+
+  it.each([
+    'quiet-harbour-12.authkit.app',
+    'https://quiet-harbour-12.authkit.app/',
+    'http://quiet-harbour-12.authkit.app',
+    'https://authkit.app.elsewhere.test',
+    'http://127.0.0.1:3000',
+  ])('refuses permissions for assistants signed under %s', function (address: string) {
+    expect(function () {
+      requireWorkOS({ ...KEYS, VERCEL_ENV: 'production', WORKOS_AUTHKIT_DOMAIN: address });
+    }).toThrow('WORKOS_AUTHKIT_DOMAIN');
   });
 
   it('lets through a site on Vercel that asks WorkOS itself', function () {

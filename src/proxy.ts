@@ -3,7 +3,8 @@ import type { NextFetchEvent, NextMiddleware, NextRequest } from 'next/server';
 import { requireWorkOS } from './sign-in/environment.ts';
 
 // Only here is a session checked and renewed. A path left out has no signed-in author, and neither have its actions.
-export const config = { matcher: ['/((?!_next/static|_next/image|health$).*)'] };
+// Assistants have no session: they bring a permission, which the endpoint checks itself.
+export const config = { matcher: ['/((?!_next/static|_next/image|health$|mcp$|\\.well-known/).*)'] };
 
 export default function proxy(request: NextRequest, event: NextFetchEvent): ReturnType<NextMiddleware> {
   requireWorkOS(process.env);

@@ -11,3 +11,22 @@ Rejected:
 - **Custom GPT with Actions**: OpenAI retired them on 2026-12-11.
 - **Listing in the ChatGPT plugin directory**: needs identity checks and a review, which one author does not need.
 - **Changes proposed for approval**: safer, but tiresome for the many small edits the author expects.
+
+## How an assistant gets in
+
+The endpoint is `/mcp`. It serves the protocol of 2026-07-28 and those of 2025 with the official library `@modelcontextprotocol/server`, and keeps nothing between two requests.
+
+The author lets an assistant in at WorkOS AuthKit, where she also signs in to the site. An assistant that comes without a permission is told where to ask for one, so the address of the endpoint is all it needs. ChatGPT and Claude introduce themselves by the address of a public document, which AuthKit reads; nothing is registered beforehand.
+
+The permission is a token that WorkOS signs. It lasts five minutes, and the assistant renews it by itself. The endpoint checks the signature, the issuer, and that the token was given for this very address. The signature alone would not do, because WorkOS signs the sessions of the site with the same key.
+
+Our document about the endpoint names the scope `offline_access`, although the protocol advises against that. WorkOS gives no renewal to an assistant that asks for `openid` without it, and ChatGPT is reported to do so; it would have to sign in again every five minutes.
+
+A person who has never opened the site is asked to do that first. The site learns their language there, and a new book needs it for the names of its sections.
+
+Rejected:
+
+- **`mcp-handler` of Vercel**: the same library inside, two packages more, and no check of whom a token was given for.
+- **The check in the library of WorkOS**: made for the sessions of the site. It does not look at whom a token was given for, and lets other tokens of WorkOS pass.
+- **Dynamic client registration**: the protocol is giving it up, and every connection would leave one more application at WorkOS.
+- **Creating the author at the first request of an assistant**: there would be no language for the sections.
