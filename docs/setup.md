@@ -73,7 +73,7 @@ Staging signs in with Google at once, with credentials of WorkOS.
 24. At <https://console.cloud.google.com>, create a project `willowia` and open **Google Auth Platform**. Give the app's name and an address for contact, and choose the audience **External**.
 25. **Clients → Create client → Web application**. Under **Authorized redirect URIs** add the one from step 23, then **Create**. Copy the client ID and the client secret.
 26. Back in WorkOS choose **Your app's credentials**, paste both and save.
-27. In Google, **Audience → Publish app**. Name and address are not sensitive data, so Google asks for no review.
+27. In Google, **Branding**: home page `https://willowia.vercel.app`, privacy policy `https://willowia.vercel.app/privacy`, and `willowia.vercel.app` as one more authorised domain. Leave the logo out: with one Google wants to review the app. Save, then **Audience → Publish app**, which stays grey until the links are there.
 
 Google deletes a client that nobody has used for six months.
 
