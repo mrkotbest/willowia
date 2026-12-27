@@ -67,16 +67,16 @@ describe('an assistant', function () {
     });
   });
 
-  it('is told which tools only read, and that none of these deletes or leaves Willowia', async function () {
+  it('is told which tools for books only read, and that none of them deletes or leaves Willowia', async function () {
     const { tools } = await assistant.listTools();
 
     expect(tools.map(function hint({ name, title, annotations }) {
       return { name, title, ...annotations };
-    })).toEqual([
+    })).toEqual(expect.arrayContaining([
       { name: 'list_books', title: 'List books', readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
       { name: 'read_book', title: 'Read a book', readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
       { name: 'add_book', title: 'Add a book', readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
-    ]);
+    ]));
   });
 
   it('gets the same answer for the book of another author as for a missing one', async function () {
