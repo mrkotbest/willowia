@@ -16,6 +16,10 @@ export async function readLanguage(): Promise<Language> {
   return chosen ?? preferredLanguage((await headers()).get('accept-language') ?? '');
 }
 
+export async function readTexts<Texts>(catalogues: Record<Language, Texts>): Promise<Texts> {
+  return catalogues[await readLanguage()];
+}
+
 export async function readChosenLanguage(): Promise<Language | undefined> {
   const value: string | undefined = (await cookies()).get(LANGUAGE_COOKIE)?.value;
 

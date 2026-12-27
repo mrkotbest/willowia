@@ -7,13 +7,12 @@ const BROWSERS = [
 ];
 
 const SIZES = [
-  { width: 374, height: 740 },
-  { width: 1180, height: 820 },
-  { width: 2560, height: 1440 },
+  { phone: true, viewport: { width: 374, height: 740 } },
+  { phone: false, viewport: { width: 1180, height: 820 } },
+  { phone: false, viewport: { width: 2560, height: 1440 } },
 ];
 
 const THEMES = ['light', 'dark'] as const;
-const PHONE: number = 374;
 
 export default defineConfig({
   testDir: 'tests',
@@ -31,9 +30,9 @@ function listProjects(): Project[] {
   const projects: Project[] = [];
 
   for (const browser of BROWSERS) {
-    for (const viewport of SIZES) {
+    for (const { phone, viewport } of SIZES) {
       for (const colorScheme of THEMES) {
-        const device = viewport.width === PHONE ? browser.phone : browser.device;
+        const device = phone ? browser.phone : browser.device;
 
         projects.push({
           name: `${browser.name} ${viewport.width} ${colorScheme}`,

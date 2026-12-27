@@ -1,35 +1,32 @@
 import { spawn } from 'node:child_process';
 import type { ChildProcess } from 'node:child_process';
 import { once } from 'node:events';
-import { createRequire } from 'node:module';
 import { setTimeout as delay } from 'node:timers/promises';
-import { MIGRATIONS, migrate } from '../src/database/migrate.ts';
 import { log } from '../src/log.ts';
-import { startTemporaryCluster } from './cluster.ts';
-import { createDatabase, uniqueDatabaseName } from './databases.ts';
+import { NEXT } from './next.ts';
 import { findPort } from './port.ts';
+import { startTestDatabase } from './test-database.ts';
 
-const NEXT: string = createRequire(import.meta.url).resolve('next/dist/bin/next');
+// Loopback only, so that no firewall prompt appears and nothing else on the network can connect.
+const HOST: string = '127.0.0.1';
 const TIMEOUT: number = 30_000;
 const PAUSE: number = 250;
 
 // Playwright's own way of starting a server kills it by force on Windows, and Postgres then leaves helpers behind.
 export default async function setup(): Promise<() => Promise<void>> {
-  const cluster = await startTemporaryCluster();
+  const database = await startTestDatabase();
   let server: ChildProcess | undefined;
 
   async function teardown(): Promise<void> {
     await stop(server);
-    await cluster.stop();
+    await database.stop();
   }
 
   try {
-    const url: string = await createDatabase(cluster.url, uniqueDatabaseName());
     const port: number = await findPort();
-    const address: string = `http://localhost:${port}`;
+    const address: string = `http://${HOST}:${port}`;
 
-    await migrate(url, MIGRATIONS);
-    server = spawn(process.execPath, [NEXT, 'start', '--port', String(port)], { stdio: ['ignore', 'ignore', 'inherit'], env: { ...process.env, DATABASE_URL: url } });
+    server = spawn(process.execPath, [NEXT, 'start', '--hostname', HOST, '--port', String(port)], { stdio: ['ignore', 'ignore', 'inherit'], env: { ...process.env, DATABASE_URL: database.url } });
     await waitFor(address, server);
     process.env.SITE_URL = address;
   } catch (error) {
@@ -59,9 +56,9 @@ async function waitFor(address: string, server: ChildProcess): Promise<void> {
 
 async function answers(address: string): Promise<boolean> {
   try {
-    await fetch(address);
+    const response = await fetch(address, { signal: AbortSignal.timeout(TIMEOUT) });
 
-    return true;
+    return response.ok;
   } catch (error) {
     log.info(`Waiting for the site: ${String(error)}`);
 

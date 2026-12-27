@@ -1,8 +1,5 @@
 import type { TestProject } from 'vitest/node';
-import { MIGRATIONS, migrate } from '../src/database/migrate.ts';
-import { log } from '../src/log.ts';
-import { startTemporaryCluster } from './cluster.ts';
-import { createDatabase, uniqueDatabaseName } from './databases.ts';
+import { startTestDatabase } from './test-database.ts';
 
 declare module 'vitest' {
   export interface ProvidedContext {
@@ -11,23 +8,13 @@ declare module 'vitest' {
   }
 }
 
-// A failing start must fail the whole run, never skip the tests that need the database.
 export default async function setup(project: TestProject): Promise<() => Promise<void>> {
-  const cluster = await startTemporaryCluster();
+  const database = await startTestDatabase();
 
-  try {
-    const url: string = await createDatabase(cluster.url, uniqueDatabaseName());
-
-    await migrate(url, MIGRATIONS);
-    project.provide('clusterUrl', cluster.url);
-    project.provide('databaseUrl', url);
-  } catch (error) {
-    log.error('The test database was not prepared', error);
-    await cluster.stop();
-    throw error;
-  }
+  project.provide('clusterUrl', database.clusterUrl);
+  project.provide('databaseUrl', database.url);
 
   return async function teardown(): Promise<void> {
-    await cluster.stop();
+    await database.stop();
   };
 }

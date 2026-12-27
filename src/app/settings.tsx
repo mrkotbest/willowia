@@ -1,25 +1,30 @@
 import { chooseLanguage, chooseTheme } from '../settings/actions.ts';
+import { LANGUAGES } from '../settings/language.ts';
 import type { Language } from '../settings/language.ts';
-import { AUTOMATIC, readChosenLanguage, readChosenTheme, readLanguage } from '../settings/settings.ts';
+import { AUTOMATIC, readChosenLanguage, readChosenTheme, readTexts } from '../settings/settings.ts';
+import { THEMES } from '../settings/theme.ts';
+import type { Theme } from '../settings/theme.ts';
 import { NAME as ENGLISH } from '../texts/en/name.ts';
 import { settings as english } from '../texts/en/settings.ts';
 import { NAME as RUSSIAN } from '../texts/ru/name.ts';
 import { settings as russian } from '../texts/ru/settings.ts';
 import { Choice } from './choice.tsx';
 
-const TEXTS: Record<Language, typeof english> = { en: english, ru: russian };
+const NAMES: Record<Language, string> = { en: ENGLISH, ru: RUSSIAN };
 
 export async function Settings() {
-  const texts = TEXTS[await readLanguage()];
+  const texts = await readTexts({ en: english, ru: russian });
   const languages = [
     { value: AUTOMATIC, name: texts.automaticLanguage },
-    { value: 'ru', name: RUSSIAN, language: 'ru' },
-    { value: 'en', name: ENGLISH, language: 'en' },
+    ...LANGUAGES.map(function describe(language: Language) {
+      return { value: language, name: NAMES[language], language };
+    }),
   ];
   const themes = [
     { value: AUTOMATIC, name: texts.automaticTheme },
-    { value: 'light', name: texts.light },
-    { value: 'dark', name: texts.dark },
+    ...THEMES.map(function describe(theme: Theme) {
+      return { value: theme, name: texts[theme] };
+    }),
   ];
 
   return (

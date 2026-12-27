@@ -79,6 +79,8 @@ select {
   background: var(--page);
   color: var(--text);
   font: inherit;
+
+  /* The lists wait a moment for the scripts, and should not flicker when these arrive. */
   opacity: 1;
 }
 

@@ -30,7 +30,7 @@ Then open the address it prints, usually <http://localhost:3000>. The first star
 npx playwright install chromium webkit
 ```
 
-Every git worktree has its own database, so a new one needs only the same two commands and no settings to copy. On Windows, use a terminal without administrator rights and a folder path in Latin letters: Postgres refuses to start otherwise.
+Every git worktree has its own database, so a new one needs only `npm ci` and `npm run dev`, and no settings to copy. On Windows, use a terminal without administrator rights and a folder path in Latin letters: Postgres refuses to start otherwise.
 
 ## Documents
 
