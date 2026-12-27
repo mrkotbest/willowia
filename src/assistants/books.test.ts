@@ -69,14 +69,17 @@ describe('an assistant', function () {
 
   it('is told which tools for books only read, and that none of them deletes or leaves Willowia', async function () {
     const { tools } = await assistant.listTools();
+    const forBooks = tools.filter(function handlesBooks({ name }) {
+      return /_books?$/.test(name);
+    });
 
-    expect(tools.map(function hint({ name, title, annotations }) {
+    expect(forBooks.map(function hint({ name, title, annotations }) {
       return { name, title, ...annotations };
-    })).toEqual(expect.arrayContaining([
+    })).toEqual([
       { name: 'list_books', title: 'List books', readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
       { name: 'read_book', title: 'Read a book', readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
       { name: 'add_book', title: 'Add a book', readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
-    ]));
+    ]);
   });
 
   it('gets the same answer for the book of another author as for a missing one', async function () {
