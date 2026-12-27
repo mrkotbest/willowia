@@ -89,13 +89,13 @@ describe('books', function () {
     expect(foreign).toEqual(await refusal(readBook(database, boris, 'not an identifier')));
   });
 
-  it.each(['', '   ', 'x'.repeat(201), 'a\0b'])('are not added with a name that cannot be used', async function (name: string) {
+  it.each(['', '   ', '\0', 'x'.repeat(201)])('are not added with a name that cannot be used', async function (name: string) {
     await expect(addBook(database, anna, name)).rejects.toBeInstanceOf(UnusableName);
     expect(await listBooks(database, anna)).toEqual([]);
   });
 
-  it('are named without the spaces around what was typed', async function () {
-    expect(await addBook(database, anna, '  Winter Post ')).toMatchObject({ name: 'Winter Post' });
+  it('are named on one line, whatever was pasted', async function () {
+    expect(await addBook(database, anna, '  Winter\t\r\nPost\0 ')).toMatchObject({ name: 'Winter Post' });
   });
 });
 

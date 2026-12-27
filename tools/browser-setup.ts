@@ -18,8 +18,8 @@ const PAUSE: number = 250;
 
 // Playwright's own way of starting a server kills it by force on Windows, and Postgres then leaves helpers behind.
 export default async function setup(): Promise<() => Promise<void>> {
-  const database = await startTestDatabase();
   const workos = await startWorkOS();
+  const database = await startTestDatabase();
   let server: ChildProcess | undefined;
 
   async function teardown(): Promise<void> {

@@ -59,7 +59,7 @@ describe('an author', function () {
     expect(await firstSection(id)).toBe('Персонажи');
   });
 
-  it('brings along a language chosen before signing in, unless the account has its own', async function () {
+  it('brings along a language chosen before the first sign-in, never later', async function () {
     const { id, chosenLanguage } = await enterAuthor(database, account, { chosen: 'ru', browser: 'en' });
 
     expect(chosenLanguage).toBe('ru');
@@ -71,7 +71,8 @@ describe('an author', function () {
 
     await keepLanguage(database, id, { browser: 'en' });
 
-    expect(await enterAuthor(database, account, { browser: 'en' })).toEqual({ id, chosenLanguage: undefined });
+    // An older browser still remembers the choice that was given back.
+    expect(await enterAuthor(database, account, { chosen: 'ru', browser: 'en' })).toEqual({ id, chosenLanguage: undefined });
     expect(await firstSection(id)).toBe('Characters');
   });
 });

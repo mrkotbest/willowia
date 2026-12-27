@@ -5,6 +5,7 @@ import { readTexts } from '../settings/settings.ts';
 import { books as english } from '../texts/en/books.ts';
 import { books as russian } from '../texts/ru/books.ts';
 import { add, leave } from './actions.ts';
+import { Submit } from './submit.tsx';
 
 export async function Books({ author }: { author: string }) {
   const texts = await readTexts({ en: english, ru: russian });
@@ -22,10 +23,10 @@ export async function Books({ author }: { author: string }) {
       <form action={add}>
         <label htmlFor="name">{texts.name}</label>
         <input id="name" name="name" required maxLength={LONGEST_NAME} autoComplete="off" />
-        <button type="submit">{texts.add}</button>
+        <Submit>{texts.add}</Submit>
       </form>
       <form action={leave}>
-        <button type="submit">{texts.signOut}</button>
+        <Submit>{texts.signOut}</Submit>
       </form>
     </main>
   );

@@ -1,4 +1,3 @@
-import { sql } from 'kysely';
 import type { Database } from '../database/database.ts';
 import type { Language } from '../settings/language.ts';
 
@@ -12,16 +11,14 @@ interface Languages {
   browser: Language;
 }
 
-// A choice kept with the account wins over one made in this browser before signing in.
+// Only the first sign-in brings along what was chosen in the browser: later the account decides,
+// also when its author gave the choice back to the browser.
 export async function enterAuthor(database: Database, account: string, languages: Languages): Promise<Author> {
   const author = await database
     .insertInto('authors')
     .values({ account, chosen_language: languages.chosen ?? null, browser_language: languages.browser })
     .onConflict(function update(conflict) {
-      return conflict.column('account').doUpdateSet({
-        chosen_language: sql`coalesce(authors.chosen_language, excluded.chosen_language)`,
-        browser_language: sql`excluded.browser_language`,
-      });
+      return conflict.column('account').doUpdateSet({ browser_language: languages.browser });
     })
     .returning(['id', 'chosen_language'])
     .executeTakeFirstOrThrow();

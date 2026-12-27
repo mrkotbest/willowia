@@ -40,6 +40,8 @@ The free plan holds ten branches, one of them the root.
 
 ## Signing in
 
+Steps 16 to 27 come before the pull request that adds signing in is merged: without the keys the build on Vercel fails, and the site stays as it was. A preview built before step 21 is started again with **Redeploy**.
+
 WorkOS has two environments, switched at the top of its dashboard. **Staging** serves previews, **Production** serves the site. Settings, keys and invited people are separate, so steps 17 to 22 are done in each.
 
 16. Sign up at <https://dashboard.workos.com/signup>. To open **Production**, WorkOS asks for a payment card; it charges nothing at this size.
@@ -50,7 +52,7 @@ WorkOS has two environments, switched at the top of its dashboard. **Staging** s
     | Row | Production | Staging |
     |---|---|---|
     | Redirect URIs, the default | `https://willowia.vercel.app/callback` | `https://willowia.vercel.app/callback` |
-    | Redirect URIs, one more | none | `https://willowia-*-TEAM.vercel.app/callback`, where `TEAM` is the end of any preview's address |
+    | Redirect URIs, one more | none | `https://willowia-*-mrkotbests-projects.vercel.app/callback` |
     | Initiate login URI | `https://willowia.vercel.app/sign-in` | `/sign-in` at the address of the preview being checked, because the link of an invitation leads there |
     | Sign-out URIs, the default | `https://willowia.vercel.app` | the same |
 
@@ -82,6 +84,7 @@ Google deletes a client that nobody has used for six months.
 30. Opening `/health` at the public address shows the newest migration and that Russian search is known.
 
 31. On a preview, with an address invited in Staging: sign in by email and by Google, add a book, sign out and in again.
-32. On a preview, with an address that was not invited: both ways end in a refusal.
+32. On a preview, with an address that was not invited: both ways end in a refusal. Note what the person sees in `docs/adr/0004-workos-for-login.md`.
+33. After the merge, at the public address, with an address invited in Production: the same as in step 31. Only here does Google use our own client.
 
 **Never remove the Neon integration from Vercel.** That deletes both databases.

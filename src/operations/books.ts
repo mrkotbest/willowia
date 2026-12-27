@@ -10,7 +10,7 @@ export const LONGEST_NAME: number = 200;
 
 const SECTIONS: Record<Language, typeof english> = { en: english, ru: russian };
 const IDENTIFIER: RegExp = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
-const CONTROL: RegExp = /\p{Cc}/u;
+const GAPS: RegExp = /[\s\p{Cc}]+/gu;
 
 interface Book {
   id: string;
@@ -74,13 +74,14 @@ async function requireBook(database: Database, author: string, id: string): Prom
   return book;
 }
 
+// A name is one line, though a pasted one may bring tabs and line breaks along.
 function requireName(name: string): string {
-  const trimmed: string = name.trim();
+  const line: string = name.replace(GAPS, ' ').trim();
 
-  if (trimmed === '' || trimmed.length > LONGEST_NAME || CONTROL.test(trimmed))
+  if (line === '' || line.length > LONGEST_NAME)
     throw new UnusableName(LONGEST_NAME);
 
-  return trimmed;
+  return line;
 }
 
 async function readLanguage(database: Database, author: string): Promise<Language> {
