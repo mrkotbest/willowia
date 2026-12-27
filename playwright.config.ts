@@ -12,6 +12,9 @@ const SIZES = [
   { phone: false, viewport: { width: 2560, height: 1440 } },
 ];
 
+// WebKit draws the largest screen without a graphics card, and a long scenario then takes most of a minute.
+const TIMEOUT: number = 60_000;
+
 const THEMES = ['light', 'dark'] as const;
 
 export default defineConfig({
@@ -21,6 +24,7 @@ export default defineConfig({
   globalSetup: './tools/browser-setup.ts',
   forbidOnly: process.env.CI !== undefined,
   fullyParallel: true,
+  timeout: TIMEOUT,
   reporter: 'list',
   projects: listProjects(),
 });

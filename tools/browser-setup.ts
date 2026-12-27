@@ -6,27 +6,33 @@ import { log } from '../src/log.ts';
 import { NEXT } from './next.ts';
 import { findPort } from './port.ts';
 import { startTestDatabase } from './test-database.ts';
+import { startWorkOS } from './workos.ts';
 
 // Loopback only, so that no firewall prompt appears and nothing else on the network can connect.
 const HOST: string = '127.0.0.1';
+
+// Next.js calls every loopback address by this name, and a cookie belongs to one name only.
+const NAME: string = 'localhost';
 const TIMEOUT: number = 30_000;
 const PAUSE: number = 250;
 
 // Playwright's own way of starting a server kills it by force on Windows, and Postgres then leaves helpers behind.
 export default async function setup(): Promise<() => Promise<void>> {
   const database = await startTestDatabase();
+  const workos = await startWorkOS();
   let server: ChildProcess | undefined;
 
   async function teardown(): Promise<void> {
     await stop(server);
+    await workos.stop();
     await database.stop();
   }
 
   try {
     const port: number = await findPort();
-    const address: string = `http://${HOST}:${port}`;
+    const address: string = `http://${NAME}:${port}`;
 
-    server = spawn(process.execPath, [NEXT, 'start', '--hostname', HOST, '--port', String(port)], { stdio: ['ignore', 'ignore', 'inherit'], env: { ...process.env, DATABASE_URL: database.url } });
+    server = spawn(process.execPath, [NEXT, 'start', '--hostname', HOST, '--port', String(port)], { stdio: ['ignore', 'ignore', 'inherit'], env: { ...process.env, ...workos.variables, DATABASE_URL: database.url } });
     await waitFor(address, server);
     process.env.SITE_URL = address;
   } catch (error) {

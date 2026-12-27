@@ -1,6 +1,6 @@
 # Putting Willowia online
 
-Done once, by a person. No password is copied by hand and none enters the repository. Labels in bold are those Vercel, Neon and GitHub show; they may rename them.
+Done once, by a person. No password of a database is copied by hand, and nothing secret enters the repository. The keys of WorkOS are copied by hand, from its page straight into Vercel. Labels in bold are those Vercel, Neon and GitHub show; they may rename them.
 
 ## Vercel
 
@@ -38,10 +38,50 @@ The free plan holds ten branches, one of them the root.
 14. In the GitHub repository, **Settings → Rules → Rulesets → New branch ruleset**: name `main`, status **Active**, target **Default branch**, and nobody who may bypass it.
 15. Tick **Restrict deletions**, **Block force pushes**, **Require a pull request before merging** with no approvals, and **Require status checks to pass** with the check `checks`. Leave Vercel's own check out: the weekly package update has no preview.
 
+## Signing in
+
+WorkOS has two environments, switched at the top of its dashboard. **Staging** serves previews, **Production** serves the site. Settings, keys and invited people are separate, so steps 17 to 22 are done in each.
+
+16. Sign up at <https://dashboard.workos.com/signup>. To open **Production**, WorkOS asks for a payment card; it charges nothing at this size.
+17. **Authentication → Methods**: enable **Magic Auth**, and switch **Email + Password** off.
+18. **Authentication → Features → Sign-up → Manage**: switch **Enable** off and save. From now on only invited people get in.
+19. **Applications →** the application **→ Redirects**:
+
+    | Row | Production | Staging |
+    |---|---|---|
+    | Redirect URIs, the default | `https://willowia.vercel.app/callback` | `https://willowia.vercel.app/callback` |
+    | Redirect URIs, one more | none | `https://willowia-*-TEAM.vercel.app/callback`, where `TEAM` is the end of any preview's address |
+    | Initiate login URI | `https://willowia.vercel.app/sign-in` | `/sign-in` at the address of the preview being checked, because the link of an invitation leads there |
+    | Sign-out URIs, the default | `https://willowia.vercel.app` | the same |
+
+    Signing out of a preview therefore ends on the public site. WorkOS allows no pattern there.
+20. **Organizations → Create organization**: name `Willowia`, no domain.
+21. In Vercel, **Settings → Environment Variables**, add three variables, marked **Sensitive**, for **Production** only with the values of Production, and once more for **Preview** only with the values of Staging:
+    - `WORKOS_CLIENT_ID` and `WORKOS_API_KEY`, from **API keys** in WorkOS;
+    - `WORKOS_COOKIE_PASSWORD`, a random text of your own, different in the two. PowerShell makes one: `[Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))`.
+
+    Never add `WORKOS_API_HOSTNAME`, `WORKOS_API_PORT` or `WORKOS_API_HTTPS`: the site then refuses to answer.
+22. **Users → Invitations → Invite user**: the person's address, and `Willowia` under **Organization membership**. Without it the link lets in whoever holds it. An invitation holds for 7 days.
+
+### Google, for Production only
+
+Staging signs in with Google at once, with credentials of WorkOS.
+
+23. In WorkOS, Production: **Authentication → Providers → Google → Manage**. Copy the **Redirect URI**.
+24. At <https://console.cloud.google.com>, create a project `willowia` and open **Google Auth Platform**. Give the app's name and an address for contact, and choose the audience **External**.
+25. **Clients → Create client → Web application**. Under **Authorized redirect URIs** add the one from step 23, then **Create**. Copy the client ID and the client secret.
+26. Back in WorkOS choose **Your app's credentials**, paste both and save.
+27. In Google, **Audience → Publish app**. Name and address are not sensitive data, so Google asks for no review.
+
+Google deletes a client that nobody has used for six months.
+
 ## Checking
 
-16. In the Vercel project, **Settings → Environment Variables**: the variables of `willowia-production` say Production only, those of `willowia-previews` Preview only.
-17. After the first preview, **Branches** of `willowia-previews` in Neon shows `preview/` with the name of the git branch, and `willowia-production` still has only `main`.
-18. Opening `/health` at the public address shows the newest migration and that Russian search is known.
+28. In the Vercel project, **Settings → Environment Variables**: the variables of `willowia-production` say Production only, those of `willowia-previews` Preview only.
+29. After the first preview, **Branches** of `willowia-previews` in Neon shows `preview/` with the name of the git branch, and `willowia-production` still has only `main`.
+30. Opening `/health` at the public address shows the newest migration and that Russian search is known.
+
+31. On a preview, with an address invited in Staging: sign in by email and by Google, add a book, sign out and in again.
+32. On a preview, with an address that was not invited: both ways end in a refusal.
 
 **Never remove the Neon integration from Vercel.** That deletes both databases.
