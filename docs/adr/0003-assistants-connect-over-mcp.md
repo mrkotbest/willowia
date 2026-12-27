@@ -39,4 +39,4 @@ Rejected:
 Tried by hand at the public address on 2026-12-27.
 
 - **ChatGPT, personal Plus account, in a browser**: the author signed in, and an ordinary chat listed her books and added one.
-- **A picture attached to a chat with ChatGPT** reaches Willowia. ChatGPT gives an `https` address at `oaiusercontent.com` with the type and the name of the file, and the file comes from there without a redirect: WebP, 416 KB. For this a tool names the parameter in `openai/fileParams`.
+- **Pictures from a chat with ChatGPT** reach Willowia, one attached by the author and one ChatGPT has drawn alike. A tool names the parameter in `openai/fileParams`, and ChatGPT puts an `https` address at `oaiusercontent.com` there, with the type and the name of the file. The file came from there without a redirect: 416 KB of WebP for the attached picture, 3.7 MB of PNG for the drawn one. So assistants can set the picture of a card. No browser stands in between to make it smaller, so Willowia has to do that itself or keep it as it comes.
