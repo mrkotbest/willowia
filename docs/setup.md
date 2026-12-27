@@ -87,4 +87,17 @@ Google deletes a client that nobody has used for six months.
 32. On a preview, with an address that was not invited: nobody gets in. By email the person is told to wait for a code, and none comes. Google has not been tried this way: note what happens in `docs/adr/0004-workos-for-login.md`.
 33. After the merge, at the public address, with an address invited in Production: the same as in step 31. Only here does Google use our own client.
 
+## Assistants
+
+Steps 34 to 36 come before the pull request that lets assistants in is merged: without step 36 the build on Vercel fails, and the site stays as it was. A preview built before step 36 is started again with **Redeploy**. Steps 34 and 35 are for Production only, because Vercel closes previews to visitors and no assistant reaches one. Step 36 is done in both environments.
+
+34. In WorkOS, **Connect → Configuration → MCP**: under **CIMD clients** press **Enable**. Set its **Inactivity timeout** to 180 days, the longest the page accepts: it starts at 2 days, and by its name an author who does not write for a weekend would have to connect again. Leave **Access token duration** at 5 minutes and **Maximum session length** at 365 days. How long an assistant really stays connected has not been seen yet: the [documentation of WorkOS](https://workos.com/docs/authkit/mcp) says its permission has no such limits. Leave **DCR clients** disabled: ChatGPT and Claude do without it, and through it every connection would leave one more application behind.
+35. On the same page, **MCP resource indicators → Edit MCP resources**: add `https://willowia.vercel.app/mcp` and choose **Set as default** in the menu beside it. Without it Willowia turns every assistant away. Leave **External sign-in URI** on the tab **Standalone** as it is, not configured.
+36. **Domains** shows, for AuthKit, a domain that ends with `.authkit.app`. In Production it is `willowia.authkit.app`, chosen under **Configure AuthKit domain → AuthKit subdomain**, because the author sees it when she signs in; **Custom domain** beside it costs money. Do not change it later: Willowia would turn every assistant away until the variable below is changed too and the site deployed again, and then each would have to be connected anew. In Vercel add the variable `WORKOS_AUTHKIT_DOMAIN`: `https://`, the domain, and nothing after it. Production gets the domain of Production, Preview that of Staging.
+
+Then the author connects an assistant, once. She has to have signed in on the site before.
+
+37. **ChatGPT**, in a browser and not on the phone: <https://chatgpt.com/plugins>, the plus button, **Add custom MCP server**. Name `Willowia`, address `https://willowia.vercel.app/mcp`, authentication **OAuth**. After signing in, start a new chat. When the tools of Willowia change, press **Refresh** there and start a new chat again.
+38. **Claude**: <https://claude.ai/customize/connectors>, **Add → Add custom connector**, the same address, then **Connect**.
+
 **Never remove the Neon integration from Vercel.** That deletes both databases.
