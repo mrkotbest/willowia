@@ -46,7 +46,7 @@ WorkOS has two environments, switched at the top of its dashboard. **Staging** s
 
 16. Sign up at <https://dashboard.workos.com/signup>. To open **Production**, WorkOS asks for a payment card; it charges nothing at this size.
 17. **Authentication → Methods**: enable **Magic Auth**, and switch **Email + Password** off. Under **Providers** leave only **Google** on: Staging starts with Microsoft, GitHub and Apple as well.
-18. **Authentication → Features → Sign-up → Manage**: switch **Enable** off and save. From now on only invited people get in.
+18. **Authentication → Features → Sign-up → Manage**: switch **Enable** off and save. From now on only invited people get in. Under **Localization** set the **Fallback language** to Russian: a letter with an invitation is written in it. The letters also carry the name of the WorkOS team, so call the team `Willowia`.
 19. **Applications →** the application **→ Redirects**:
 
     | Row | Production | Staging |
@@ -63,7 +63,7 @@ WorkOS has two environments, switched at the top of its dashboard. **Staging** s
     - `WORKOS_COOKIE_PASSWORD`, a random text of your own, different in the two. PowerShell makes one: `[Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))`.
 
     Never add `WORKOS_API_HOSTNAME`, `WORKOS_API_PORT` or `WORKOS_API_HTTPS`: the next build then fails.
-22. **Users → Invitations → Invite user**: the person's address, `Willowia` under **Organization**, and the role **Member**. Without it the link lets in whoever holds it. An invitation holds for 7 days.
+22. **Users → Invitations → Invite user**: the person's address, `Willowia` under **Organization**, and the role **Member**. Without the organisation the link lets in whoever holds it. An invitation holds for 7 days.
 
 ### Google, for Production only
 
@@ -84,7 +84,7 @@ Google deletes a client that nobody has used for six months.
 30. Opening `/health` at the public address shows the newest migration and that Russian search is known.
 
 31. On a preview, with an address invited in Staging: sign in by email and by Google, add a book, sign out and in again.
-32. On a preview, with an address that was not invited: both ways end in a refusal. By email the person is told to wait for a code, and none comes.
+32. On a preview, with an address that was not invited: nobody gets in. By email the person is told to wait for a code, and none comes. Google has not been tried this way: note what happens in `docs/adr/0004-workos-for-login.md`.
 33. After the merge, at the public address, with an address invited in Production: the same as in step 31. Only here does Google use our own client.
 
 **Never remove the Neon integration from Vercel.** That deletes both databases.
