@@ -1,11 +1,10 @@
 import { spawn } from 'node:child_process';
-import { createRequire } from 'node:module';
 import { MIGRATIONS, migrate } from '../src/database/migrate.ts';
 import { log } from '../src/log.ts';
 import { startCluster } from './cluster.ts';
 import { ensureDatabase } from './databases.ts';
+import { NEXT } from './next.ts';
 
-const NEXT: string = createRequire(import.meta.url).resolve('next/dist/bin/next');
 const DATABASE: string = 'willowia';
 
 const cluster = await startCluster('dev');
