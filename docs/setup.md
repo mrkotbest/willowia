@@ -62,7 +62,7 @@ WorkOS has two environments, switched at the top of its dashboard. **Staging** s
     - `WORKOS_CLIENT_ID` and `WORKOS_API_KEY`, from **API keys** in WorkOS;
     - `WORKOS_COOKIE_PASSWORD`, a random text of your own, different in the two. PowerShell makes one: `[Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))`.
 
-    Never add `WORKOS_API_HOSTNAME`, `WORKOS_API_PORT` or `WORKOS_API_HTTPS`: the site then refuses to answer.
+    Never add `WORKOS_API_HOSTNAME`, `WORKOS_API_PORT` or `WORKOS_API_HTTPS`: the next build then fails.
 22. **Users → Invitations → Invite user**: the person's address, and `Willowia` under **Organization membership**. Without it the link lets in whoever holds it. An invitation holds for 7 days.
 
 ### Google, for Production only

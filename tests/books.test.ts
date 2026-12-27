@@ -47,6 +47,17 @@ test.describe('in an English browser', function english(): void {
     await expect(page.getByRole('heading', { name: 'Winter Post' })).toBeVisible();
   });
 
+  test('a double click adds one book', async function run({ page }): Promise<void> {
+    await signIn(page, inventAddress());
+    await expect(page.getByLabel('Language')).toBeEnabled();
+    await page.getByLabel('Name of a new book').fill('Winter Post');
+    await page.getByRole('button', { name: 'Add' }).dblclick();
+    await expect(page.getByRole('link', { name: 'Winter Post' })).toBeVisible();
+
+    await page.reload();
+    await expect(page.getByRole('main').getByRole('listitem')).toHaveText(['Winter Post']);
+  });
+
   test('an address without an invitation is refused and told why', async function run({ page }): Promise<void> {
     await page.goto('/sign-in');
     await page.getByLabel('Email').fill('stranger@example.test');
@@ -85,7 +96,7 @@ test.describe('in an English browser', function english(): void {
     expect(screens[0]).toBe(screens[1]);
   });
 
-  test('a chosen language follows the author into another browser', async function run({ page, context }): Promise<void> {
+  test('a chosen language follows the author into another browser and leaves with them', async function run({ page, context }): Promise<void> {
     const address: string = inventAddress();
 
     await signIn(page, address);
@@ -96,6 +107,9 @@ test.describe('in an English browser', function english(): void {
     await context.clearCookies();
     await signIn(page, address);
     await expect(page.getByRole('heading', { name: 'Мои книги' })).toBeVisible();
+
+    await page.getByRole('button', { name: 'Выйти' }).click();
+    await expect(page.getByRole('link', { name: 'Sign in' })).toBeVisible();
   });
 });
 
