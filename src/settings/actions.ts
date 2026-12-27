@@ -1,33 +1,33 @@
 'use server';
 
-import { cookies } from 'next/headers';
+import { getDatabase } from '../database/database.ts';
+import { keepLanguage } from '../operations/authors.ts';
+import { readAuthor } from '../sign-in/author.ts';
 import { isLanguage } from './language.ts';
-import { AUTOMATIC, LANGUAGE_COOKIE, THEME_COOKIE } from './settings.ts';
+import type { Language } from './language.ts';
+import { AUTOMATIC, LANGUAGE_COOKIE, readBrowserLanguage, remember, THEME_COOKIE } from './settings.ts';
 import { isTheme } from './theme.ts';
 
-// The longest a browser keeps a cookie.
-const LIFETIME: number = 400 * 24 * 60 * 60;
-
 export async function chooseLanguage(value: string): Promise<void> {
-  await remember(LANGUAGE_COOKIE, value, isLanguage);
+  const chosen: Language | undefined = requireKnown(value, isLanguage);
+  const author: string | undefined = await readAuthor();
+
+  if (author !== undefined)
+    await keepLanguage(getDatabase(), author, { chosen, browser: await readBrowserLanguage() });
+
+  await remember(LANGUAGE_COOKIE, chosen);
 }
 
 export async function chooseTheme(value: string): Promise<void> {
-  await remember(THEME_COOKIE, value, isTheme);
+  await remember(THEME_COOKIE, requireKnown(value, isTheme));
 }
 
-// Safari forgets a cookie set by a script after a week, so the server sets it.
-async function remember(name: string, value: string, isKnown: (value: string) => boolean): Promise<void> {
-  const store = await cookies();
-
-  if (value === AUTOMATIC) {
-    store.delete(name);
-
-    return;
-  }
+function requireKnown<Value extends string>(value: string, isKnown: (value: unknown) => value is Value): Value | undefined {
+  if (value === AUTOMATIC)
+    return undefined;
 
   if (!isKnown(value))
-    throw new Error(`${JSON.stringify(value)} cannot be chosen as ${name}`);
+    throw new Error(`${JSON.stringify(value)} cannot be chosen`);
 
-  store.set(name, value, { maxAge: LIFETIME, httpOnly: true, sameSite: 'lax' });
+  return value;
 }

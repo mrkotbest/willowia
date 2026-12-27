@@ -12,6 +12,7 @@ test.describe('in a Russian browser', function russian(): void {
 
     await expect(page.getByText(RUSSIAN)).toBeVisible();
     await expect(page.getByText(ENGLISH)).toHaveCount(0);
+    await expect(page.getByText('Вход только по приглашению')).toBeVisible();
     await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
     await expectSoundScreen(page);
   });
@@ -25,6 +26,7 @@ test.describe('in an English browser', function english(): void {
 
     await expect(page.getByText(ENGLISH)).toBeVisible();
     await expect(page.getByText(RUSSIAN)).toHaveCount(0);
+    await expect(page.getByText('By invitation only')).toBeVisible();
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await expectSoundScreen(page);
   });

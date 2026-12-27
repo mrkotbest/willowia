@@ -2,7 +2,7 @@
 
 Until the author chooses, the language follows the browser and the theme follows the system; a browser with neither Russian nor English gets English. A choice is kept in a cookie, so the server sends the right language and theme at once, without a flash of the wrong one. The server sets the cookie, because Safari forgets one set by a script after a week. "As in the browser" and "As in the system" remove it again.
 
-The choice holds for one browser. Keeping it with the author's account as well can be added once people sign in.
+The theme holds for one browser. The language is also kept with the author's account: signing in brings it to another browser and replaces what was chosen there before. Only the very first sign-in takes the browser's choice along, and signing out removes it from the browser. The account remembers the language of the last browser as well, because an assistant has none, and a book it adds needs names for its sections. Another browser that is already signed in keeps its own cookie until the next sign-in; the sections of a book added on the site are always named in the language shown there.
 
 Rejected:
 

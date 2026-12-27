@@ -22,7 +22,7 @@ npm ci
 npm run dev
 ```
 
-Then open the address it prints, usually <http://localhost:3000>. The first start takes a little longer, because it sets up a Postgres database inside the project folder. It lives in `.postgres/`, which git ignores; delete that folder to start over.
+Then open the address it prints, usually <http://localhost:3000>. To sign in, enter any address that ends with `@invited.test`: on your computer a small stand-in answers instead of the real login. The first start takes a little longer, because it sets up a Postgres database inside the project folder. It lives in `.postgres/`, which git ignores; delete that folder to start over.
 
 `npm run check` runs everything a pull request must pass: formatting, types, tests, a build and browser tests. The browsers for the last step are installed once:
 

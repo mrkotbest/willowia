@@ -43,6 +43,8 @@ test.describe('in a Russian browser', function russian(): void {
     await page.goto('/');
     await expect(page.getByLabel('Язык')).toBeEnabled();
 
+    // Safari passes over links unless its owner asks otherwise, so the way starts at the link.
+    await page.getByRole('link', { name: 'Конфиденциальность' }).focus();
     await page.keyboard.press('Tab');
     await expect(page.getByLabel('Язык')).toBeFocused();
     await page.keyboard.press('E');
