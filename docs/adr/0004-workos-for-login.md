@@ -23,4 +23,11 @@ Work and browser tests sign in through a small stand-in for WorkOS that runs on 
 - **The staging environment of WorkOS**: needs a network and a secret, and WorkOS advises against driving its pages from tests.
 - **The emulator `@workos/emulate`**: another package, and it cannot refuse a person who was not invited.
 
-The documentation of WorkOS does not say what a person without an invitation sees, nor whether an invited one gets in without using the link. Our own page after a failed sign-in therefore names the invitation in every case. Both are to be tried by hand.
+The documentation of WorkOS does not say what a person without an invitation sees, so it was tried in staging on 2026-12-27:
+
+- **By email**, a person who was not invited sees the same page as everyone else, "you will get a code if you have an account", and no code arrives. The page is not ours to change, so our start page says beforehand that signing in is by invitation only.
+- **By Google**, a person who was not invited has not been tried. If WorkOS sends them back to us, our own page names the invitation.
+- **An invited person** who came in by email first and then chose Google was asked for a code once, and reached the same books. After that Google alone is enough.
+- The letter with the invitation came in English and in the name of the WorkOS team, while the pages and the letter with the code were in Russian.
+
+Whether an invited person gets in without using the link of the invitation is not known.

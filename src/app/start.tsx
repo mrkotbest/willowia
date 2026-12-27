@@ -10,6 +10,7 @@ export async function Start() {
       <h1>Willowia</h1>
       <p>{texts.tagline}</p>
       <p><a href="/sign-in">{texts.signIn}</a></p>
+      <p>{texts.invitation}</p>
     </main>
   );
 }
