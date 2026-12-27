@@ -45,7 +45,7 @@ Steps 16 to 27 come before the pull request that adds signing in is merged: with
 WorkOS has two environments, switched at the top of its dashboard. **Staging** serves previews, **Production** serves the site. Settings, keys and invited people are separate, so steps 17 to 22 are done in each.
 
 16. Sign up at <https://dashboard.workos.com/signup>. To open **Production**, WorkOS asks for a payment card; it charges nothing at this size.
-17. **Authentication → Methods**: enable **Magic Auth**, and switch **Email + Password** off.
+17. **Authentication → Methods**: enable **Magic Auth**, and switch **Email + Password** off. Under **Providers** leave only **Google** on: Staging starts with Microsoft, GitHub and Apple as well.
 18. **Authentication → Features → Sign-up → Manage**: switch **Enable** off and save. From now on only invited people get in.
 19. **Applications →** the application **→ Redirects**:
 
@@ -58,12 +58,12 @@ WorkOS has two environments, switched at the top of its dashboard. **Staging** s
 
     Signing out of a preview therefore ends on the public site. WorkOS allows no pattern there.
 20. **Organizations → Create organization**: name `Willowia`, no domain.
-21. In Vercel, **Settings → Environment Variables**, add three variables, marked **Sensitive**, for **Production** only with the values of Production, and once more for **Preview** only with the values of Staging:
+21. In Vercel, **Settings → Environment Variables**, add three variables of the type **Secret**, for **Production** only with the values of Production, and once more for **Preview** only with the values of Staging:
     - `WORKOS_CLIENT_ID` and `WORKOS_API_KEY`, from **API keys** in WorkOS;
     - `WORKOS_COOKIE_PASSWORD`, a random text of your own, different in the two. PowerShell makes one: `[Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))`.
 
     Never add `WORKOS_API_HOSTNAME`, `WORKOS_API_PORT` or `WORKOS_API_HTTPS`: the next build then fails.
-22. **Users → Invitations → Invite user**: the person's address, and `Willowia` under **Organization membership**. Without it the link lets in whoever holds it. An invitation holds for 7 days.
+22. **Users → Invitations → Invite user**: the person's address, `Willowia` under **Organization**, and the role **Member**. Without it the link lets in whoever holds it. An invitation holds for 7 days.
 
 ### Google, for Production only
 
