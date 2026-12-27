@@ -2,7 +2,7 @@
 
 The author talks to ChatGPT about her book and wants it to read and change the book directly. Willowia exposes its operations through an MCP endpoint that is part of the same app and follows the same rules as the site, so ChatGPT, Claude and other MCP clients connect the same way.
 
-OpenAI's help lists custom MCP servers for Business, Enterprise and Edu only, so this was tested before anything was built. On 2026-12-26 a throwaway server without login was added to a personal Plus account, and an ordinary chat with GPT-6.2 Sol saved a note through it. Reading notes back and connecting with a login were not tested.
+OpenAI's help lists custom MCP servers for Business, Enterprise and Edu only, so this was tested before anything was built. On 2026-12-26 a throwaway server without login was added to a personal Plus account, and an ordinary chat with GPT-6.2 Sol saved a note through it. Reading and connecting with a login were tried later, with the real endpoint: see the end.
 
 An assistant edits without approval steps or "made by AI" marks. Card history and the trash, both kept for 30 days, cover mistakes.
 
@@ -33,3 +33,10 @@ Rejected:
 - **Dynamic client registration**: the protocol is giving it up, and every connection would leave one more application at WorkOS.
 - **A copy of AuthKit's document at our own address**, for assistants that know only the protocol of March 2025: ChatGPT and Claude find the login without it.
 - **Creating the author at the first request of an assistant**: there would be no language for the sections.
+
+## What was seen with the real assistants
+
+Tried by hand at the public address on 2026-12-27.
+
+- **ChatGPT, personal Plus account, in a browser**: the author signed in, and an ordinary chat listed her books and added one.
+- **A picture attached to a chat with ChatGPT** reaches Willowia. ChatGPT gives an `https` address at `oaiusercontent.com` with the type and the name of the file, and the file comes from there without a redirect: WebP, 416 KB. For this a tool names the parameter in `openai/fileParams`.

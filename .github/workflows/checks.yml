@@ -42,3 +42,13 @@ jobs:
       - run: npm test
       - run: npx playwright install --with-deps chromium webkit
       - run: npm run test:browser
+      # What the page showed cannot be told from the message alone when a test fails only here.
+      - name: Keep the recording of a failed browser test
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: browser-tests
+          path: .playwright/results/
+          include-hidden-files: true
+          if-no-files-found: ignore
+          retention-days: 7
