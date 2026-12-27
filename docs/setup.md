@@ -98,6 +98,8 @@ Steps 34 to 36 come before the pull request that lets assistants in is merged: w
 Then the author connects an assistant, once. She has to have signed in on the site before.
 
 37. **ChatGPT**, in a browser and not on the phone: <https://chatgpt.com/plugins>, the plus button, **Add custom MCP server**. Name `Willowia`, address `https://willowia.vercel.app/mcp`, authentication **OAuth**. After signing in, start a new chat. When the tools of Willowia change, press **Refresh** there and start a new chat again.
-38. **Claude**: <https://claude.ai/customize/connectors>, **Add → Add custom connector**, the same address, then **Connect**.
+38. **Claude**: <https://claude.ai/customize/connectors>, **Add → Add custom connector**, the same address, then **Connect**. Claude Code is connected in a terminal: `claude mcp add --transport http willowia https://willowia.vercel.app/mcp`, then `claude mcp login willowia`. The first command holds for the folder it is given in.
+
+To cut an assistant off from every author, delete its application in WorkOS under **Connect → Applications**. Leave the application of the site alone: without it nobody signs in.
 
 **Never remove the Neon integration from Vercel.** That deletes both databases.
