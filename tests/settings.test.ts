@@ -7,6 +7,7 @@ const DARK: string = 'rgb(19, 25, 19)';
 
 const PREFERENCES = [
   { accepted: 'de', language: 'en' },
+  { accepted: 'ru,en', language: 'ru' },
   { accepted: 'de,ru;q=0.8,en;q=0.5', language: 'ru' },
   { accepted: 'ru;q=0.5,en;q=0.6', language: 'en' },
   { accepted: 'en;q=0,ru-RU;q=0.1', language: 'ru' },
