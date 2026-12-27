@@ -1,4 +1,5 @@
 import type { OAuthClientMetadata, OAuthClientProvider, OAuthDiscoveryState, StoredOAuthClientInformation, StoredOAuthTokens } from '@modelcontextprotocol/client';
+import { ASSISTANT } from '../tools/workos.ts';
 
 // What an assistant remembers on the way through a login: whom it asked, as whom, and what it was given.
 export class AssistantMemory implements OAuthClientProvider {
@@ -10,14 +11,13 @@ export class AssistantMemory implements OAuthClientProvider {
 
   private verifier: string = '';
 
-  public login: string = '';
+  login: string = '';
 
-  public readonly redirectUrl: string;
+  readonly redirectUrl: string;
 
-  public readonly clientMetadata: OAuthClientMetadata;
+  readonly clientMetadata: OAuthClientMetadata;
 
-  // ChatGPT and Claude introduce themselves by such an address too, instead of registering.
-  public readonly clientMetadataUrl: string = 'https://assistant.test/client.json';
+  readonly clientMetadataUrl: string = ASSISTANT;
 
   constructor(redirectUrl: string) {
     this.redirectUrl = redirectUrl;

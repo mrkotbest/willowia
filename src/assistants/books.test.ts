@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import type { CallToolResult, Client } from '@modelcontextprotocol/client';
-import { afterAll, beforeAll, beforeEach, describe, expect, inject, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, inject, it, vi } from 'vitest';
 import { connectAssistant, grant, prepareEndpoint } from '../../tools/assistant.ts';
 import type { WorkOS } from '../../tools/workos.ts';
 import { connect } from '../database/database.ts';
@@ -17,6 +17,10 @@ describe('an assistant', function () {
   beforeAll(async function () {
     workos = await prepareEndpoint();
     database = connect(inject('databaseUrl'));
+  });
+
+  afterEach(function () {
+    vi.restoreAllMocks();
   });
 
   afterAll(async function () {
@@ -114,10 +118,9 @@ describe('an assistant', function () {
     expect(result).toMatchObject({ isError: true, content: [{ text: expect.stringContaining('failed on its own side') as string }] });
     expect(JSON.stringify(result)).not.toContain('127.0.0.1');
     expect(logged).toHaveBeenCalledWith('An assistant could not be served', expect.any(Error));
-    logged.mockRestore();
   });
 
-  it('of a person who has never opened the site is told to send them there', async function () {
+  it('of a person who has never signed in on the site is told to send them there', async function () {
     const early = await connectAssistant(workos.sign(grant(`user_${randomUUID()}`)));
 
     expect(await early.callTool({ name: 'list_books' })).toMatchObject({ isError: true, content: [{ text: expect.stringContaining('sign in on the site once') as string }] });

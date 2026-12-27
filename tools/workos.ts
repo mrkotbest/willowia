@@ -10,6 +10,9 @@ import { log } from '../src/log.ts';
 // Everyone with such an address is invited, and nobody else.
 export const INVITED: string = '@invited.test';
 
+// ChatGPT and Claude introduce themselves by such an address too, instead of registering.
+export const ASSISTANT: string = 'https://assistant.test/client.json';
+
 const HOST: string = '127.0.0.1';
 const KEY: string = 'stand-in';
 const LIFETIME: number = 300;
@@ -178,7 +181,7 @@ function permit(body: URLSearchParams, issuer: string, key: KeyObject): object {
 export function describePermission(issuer: string, audience: string, account: string, client: string): Record<string, unknown> {
   const now: number = Math.floor(Date.now() / 1000);
 
-  return { iss: issuer, aud: audience, sub: account, client_id: client, iat: now, exp: now + LIFETIME };
+  return { iss: issuer, aud: audience, sub: account, client_id: client, sid: `app_consent_${randomUUID()}`, scope: 'offline_access', jti: randomUUID(), iat: now, exp: now + LIFETIME };
 }
 
 function identify(address: string): string {

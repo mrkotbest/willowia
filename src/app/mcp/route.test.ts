@@ -1,6 +1,9 @@
 import { randomUUID } from 'node:crypto';
+import { once } from 'node:events';
+import { createServer } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import type { ClientOptions } from '@modelcontextprotocol/client';
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { call, connectAssistant, ENDPOINT, grant, prepareEndpoint } from '../../../tools/assistant.ts';
 import { startWorkOS } from '../../../tools/workos.ts';
 import type { WorkOS } from '../../../tools/workos.ts';
@@ -24,7 +27,8 @@ const FOREIGN: [string, Record<string, unknown>][] = [
   ['that has run out', { exp: 1 }],
   ['that never runs out', { exp: undefined }],
   ['of nobody', { sub: undefined }],
-  ['of an agent without a person', { sub_profile: 'ai_agent' }],
+  ['of an agent', { sub_profile: 'ai_agent' }],
+  ['of somebody WorkOS has not told us of', { sub_profile: 'anything' }],
 ];
 
 const LIST: string = JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list' });
@@ -35,6 +39,10 @@ describe('the endpoint for assistants', function () {
 
   beforeAll(async function () {
     workos = await prepareEndpoint();
+  });
+
+  afterEach(function () {
+    vi.restoreAllMocks();
   });
 
   afterAll(async function () {
@@ -98,7 +106,12 @@ describe('the endpoint for assistants', function () {
     expect(response.headers.get('WWW-Authenticate')).toContain(CHALLENGE);
   });
 
-  it('refuses a token signed by somebody else', async function () {
+  it('serves a token that says it is of a person', async function () {
+    expect((await ask(workos.sign({ ...grant(`user_${randomUUID()}`), sub_profile: 'user' }))).status).toBe(200);
+  });
+
+  it('refuses a token signed by somebody else, and logs it', async function () {
+    const logged = vi.spyOn(console, 'info').mockImplementation(function () {});
     const stranger = await startWorkOS();
     const token: string = stranger.sign(grant(`user_${randomUUID()}`));
 
@@ -106,30 +119,55 @@ describe('the endpoint for assistants', function () {
 
     expect((await ask(token)).status).toBe(401);
     expect((await ask('not a token')).status).toBe(401);
+    expect(logged).toHaveBeenCalledTimes(2);
+    expect(logged).toHaveBeenCalledWith(expect.stringContaining('An assistant was turned away'));
   });
 
-  it('does not blame the token when WorkOS gives no keys to check it with', async function () {
-    const logged = vi.spyOn(console, 'error').mockImplementation(function () {});
-    const silent = await startWorkOS();
-    const address: string = silent.variables.WORKOS_AUTHKIT_DOMAIN ?? '';
-
-    await silent.stop();
+  // Asks an endpoint that gets no keys from that address.
+  async function askWithoutKeys(address: string): Promise<Response> {
     // A fresh module, because the endpoint keeps the keys it has once been given.
     vi.resetModules();
     vi.stubEnv('WORKOS_AUTHKIT_DOMAIN', address);
 
-    const { POST } = await import('./route.ts');
-    const headers = { Authorization: `Bearer ${silent.sign(grant(`user_${randomUUID()}`))}` };
-    const response = await POST(new Request(ENDPOINT, { method: 'POST', headers, body: LIST }));
+    try {
+      const { POST } = await import('./route.ts');
+      const headers = { Authorization: `Bearer ${workos.sign(grant(`user_${randomUUID()}`))}` };
 
-    vi.stubEnv('WORKOS_AUTHKIT_DOMAIN', workos.variables.WORKOS_AUTHKIT_DOMAIN);
+      return await POST(new Request(ENDPOINT, { method: 'POST', headers, body: LIST }));
+    } finally {
+      vi.stubEnv('WORKOS_AUTHKIT_DOMAIN', workos.variables.WORKOS_AUTHKIT_DOMAIN);
+    }
+  }
 
-    expect(response.status).toBe(500);
+  it('does not blame the token when WorkOS cannot be reached', async function () {
+    const logged = vi.spyOn(console, 'error').mockImplementation(function () {});
+    const silent = await startWorkOS();
+
+    await silent.stop();
+
+    expect((await askWithoutKeys(silent.variables.WORKOS_AUTHKIT_DOMAIN ?? '')).status).toBe(500);
     expect(logged).toHaveBeenCalledWith('The permission of an assistant could not be checked', expect.any(Error));
-    logged.mockRestore();
   });
 
-  it.each(['https://willowia.test', 'https://chatgpt.com', 'https://claude.ai'])('serves requests that name %s as their origin', async function (origin: string) {
+  it.each([[500, 'out of order'], [200, 'no keys at all'], [200, '{}']])('does not blame the token when WorkOS answers %i with %j instead of its keys', async function (status: number, body: string) {
+    const logged = vi.spyOn(console, 'error').mockImplementation(function () {});
+    const broken = createServer(function answer(_request, response): void {
+      response.writeHead(status, { 'Content-Type': 'application/json' }).end(body);
+    });
+
+    broken.listen(0, '127.0.0.1');
+    await once(broken, 'listening');
+
+    try {
+      expect((await askWithoutKeys(`http://127.0.0.1:${(broken.address() as AddressInfo).port}`)).status).toBe(500);
+      expect(logged).toHaveBeenCalledWith('The permission of an assistant could not be checked', expect.any(Error));
+    } finally {
+      broken.close();
+      broken.closeAllConnections();
+    }
+  });
+
+  it.each(['https://willowia.test', 'https://chatgpt.com', 'https://claude.ai', 'https://claude.com'])('serves requests that name %s as their origin', async function (origin: string) {
     expect((await ask(workos.sign(grant(`user_${randomUUID()}`)), 'POST', origin)).status).toBe(200);
   });
 
@@ -138,6 +176,5 @@ describe('the endpoint for assistants', function () {
 
     expect((await ask(workos.sign(grant(`user_${randomUUID()}`)), 'POST', 'https://elsewhere.test')).status).toBe(403);
     expect(logged).toHaveBeenCalledWith(expect.stringContaining('https://elsewhere.test'));
-    logged.mockRestore();
   });
 });

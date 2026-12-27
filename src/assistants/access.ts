@@ -44,14 +44,14 @@ function locate(request: Request): URL {
 // WorkOS signs the sessions of the site with the same key, so the signature alone lets nobody in:
 // the issuer and the audience tell a permission for this address from everything else.
 async function verify(token: string, issuer: string, audience: string): Promise<JWTPayload> {
-  keys ??= createRemoteJWKSet(new URL('/oauth2/jwks', issuer));
-
   try {
+    keys ??= createRemoteJWKSet(new URL('/oauth2/jwks', issuer));
+
     const { payload } = await jwtVerify(token, keys, { issuer, audience, requiredClaims: ['sub', 'exp'] });
 
-    // WorkOS also lets agents in that act for no person, and asks to turn them away here.
-    if (payload.sub_profile === 'ai_agent')
-      throw new errors.JWTInvalid('An agent of its own has no books');
+    // WorkOS also gives tokens to agents with an identity of their own, and only this claim tells them from people.
+    if (payload.sub_profile !== undefined && payload.sub_profile !== 'user')
+      throw new errors.JWTInvalid('Only a person has books');
 
     return payload;
   } catch (error) {

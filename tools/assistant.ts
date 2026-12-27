@@ -2,7 +2,7 @@ import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/cli
 import type { ClientOptions } from '@modelcontextprotocol/client';
 import { inject, vi } from 'vitest';
 import { DELETE, GET, POST } from '../src/app/mcp/route.ts';
-import { describePermission, startWorkOS } from './workos.ts';
+import { ASSISTANT, describePermission, startWorkOS } from './workos.ts';
 import type { WorkOS } from './workos.ts';
 
 export const ENDPOINT: string = 'https://willowia.test/mcp';
@@ -24,7 +24,7 @@ export async function prepareEndpoint(): Promise<WorkOS> {
 }
 
 export function grant(account: string): Record<string, unknown> {
-  return describePermission(process.env.WORKOS_AUTHKIT_DOMAIN ?? '', ENDPOINT, account, 'https://assistant.test/client.json');
+  return describePermission(process.env.WORKOS_AUTHKIT_DOMAIN ?? '', ENDPOINT, account, ASSISTANT);
 }
 
 // A test client that calls the endpoint itself, without a network between them.
