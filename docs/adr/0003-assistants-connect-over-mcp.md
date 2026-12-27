@@ -18,7 +18,7 @@ The endpoint is `/mcp`. It serves the protocol of 2026-07-28 and those of 2025 w
 
 The author lets an assistant in at WorkOS AuthKit, where she also signs in to the site. An assistant that comes without a permission is told where to ask for one, so the address of the endpoint is all it needs. ChatGPT and Claude introduce themselves by the address of a public document, which AuthKit reads; nothing is registered beforehand.
 
-The permission is a token that WorkOS signs. It lasts five minutes, and the assistant renews it by itself. The endpoint checks with `jose` the signature, the issuer, the time, and that the token was given for this very address. The signature alone would not do, because WorkOS signs the sessions of the site with the same key. WorkOS can also give tokens to agents with an identity of their own, whether they act for a person or for nobody. All of them are refused, as its documentation on MCP does.
+The permission is a token that WorkOS signs. It lasts five minutes, and the assistant renews it by itself. The endpoint checks with `jose` the signature, the issuer, the time, and that the token was given for this very address. The signature alone would not do, because WorkOS signs the sessions of the site with the same key. WorkOS can also give tokens to agents with an identity of their own, whether they act for a person or for nobody. All of them are refused, as in the example of its documentation on MCP.
 
 The protocol wants requests from pages of unknown sites refused. Willowia admits its own address and those of ChatGPT and Claude, and writes every refusal into the log: Anthropic names too strict a check among the reasons why a connection fails.
 

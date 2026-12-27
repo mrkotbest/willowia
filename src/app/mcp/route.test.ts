@@ -106,6 +106,10 @@ describe('the endpoint for assistants', function () {
     expect(response.headers.get('WWW-Authenticate')).toContain(CHALLENGE);
   });
 
+  it('serves a token that says it is of a person', async function () {
+    expect((await ask(workos.sign({ ...grant(`user_${randomUUID()}`), sub_profile: 'user' }))).status).toBe(200);
+  });
+
   it('refuses a token signed by somebody else, and logs it', async function () {
     const logged = vi.spyOn(console, 'info').mockImplementation(function () {});
     const stranger = await startWorkOS();
@@ -125,13 +129,14 @@ describe('the endpoint for assistants', function () {
     vi.resetModules();
     vi.stubEnv('WORKOS_AUTHKIT_DOMAIN', address);
 
-    const { POST } = await import('./route.ts');
-    const headers = { Authorization: `Bearer ${workos.sign(grant(`user_${randomUUID()}`))}` };
-    const response = await POST(new Request(ENDPOINT, { method: 'POST', headers, body: LIST }));
+    try {
+      const { POST } = await import('./route.ts');
+      const headers = { Authorization: `Bearer ${workos.sign(grant(`user_${randomUUID()}`))}` };
 
-    vi.stubEnv('WORKOS_AUTHKIT_DOMAIN', workos.variables.WORKOS_AUTHKIT_DOMAIN);
-
-    return response;
+      return await POST(new Request(ENDPOINT, { method: 'POST', headers, body: LIST }));
+    } finally {
+      vi.stubEnv('WORKOS_AUTHKIT_DOMAIN', workos.variables.WORKOS_AUTHKIT_DOMAIN);
+    }
   }
 
   it('does not blame the token when WorkOS cannot be reached', async function () {
@@ -153,13 +158,13 @@ describe('the endpoint for assistants', function () {
     broken.listen(0, '127.0.0.1');
     await once(broken, 'listening');
 
-    const response = await askWithoutKeys(`http://127.0.0.1:${(broken.address() as AddressInfo).port}`);
-
-    broken.close();
-    broken.closeAllConnections();
-
-    expect(response.status).toBe(500);
-    expect(logged).toHaveBeenCalledWith('The permission of an assistant could not be checked', expect.any(Error));
+    try {
+      expect((await askWithoutKeys(`http://127.0.0.1:${(broken.address() as AddressInfo).port}`)).status).toBe(500);
+      expect(logged).toHaveBeenCalledWith('The permission of an assistant could not be checked', expect.any(Error));
+    } finally {
+      broken.close();
+      broken.closeAllConnections();
+    }
   });
 
   it.each(['https://willowia.test', 'https://chatgpt.com', 'https://claude.ai', 'https://claude.com'])('serves requests that name %s as their origin', async function (origin: string) {

@@ -49,7 +49,7 @@ async function verify(token: string, issuer: string, audience: string): Promise<
 
     const { payload } = await jwtVerify(token, keys, { issuer, audience, requiredClaims: ['sub', 'exp'] });
 
-    // WorkOS also gives tokens to agents with an identity of their own, and here tells them from people.
+    // WorkOS also gives tokens to agents with an identity of their own, and only this claim tells them from people.
     if (payload.sub_profile !== undefined && payload.sub_profile !== 'user')
       throw new errors.JWTInvalid('Only a person has books');
 
