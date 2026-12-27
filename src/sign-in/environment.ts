@@ -30,5 +30,10 @@ export function requireWorkOS(variables: Record<string, string | undefined>): vo
 export function requireIssuer(variables: Record<string, string | undefined>): string {
   requireWorkOS(variables);
 
-  return variables.WORKOS_AUTHKIT_DOMAIN ?? '';
+  const issuer: string = variables.WORKOS_AUTHKIT_DOMAIN ?? '';
+
+  if (issuer === '')
+    throw new Error('WORKOS_AUTHKIT_DOMAIN is not set, see docs/setup.md');
+
+  return issuer;
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { requireWorkOS } from './environment.ts';
+import { requireIssuer, requireWorkOS } from './environment.ts';
 
 const KEYS = { WORKOS_CLIENT_ID: 'client', WORKOS_API_KEY: 'key', WORKOS_COOKIE_PASSWORD: 'x'.repeat(32), WORKOS_AUTHKIT_DOMAIN: 'https://quiet-harbour-12.authkit.app' };
 
@@ -31,6 +31,7 @@ describe('requireWorkOS', function () {
     'https://quiet-harbour-12.authkit.app/',
     'http://quiet-harbour-12.authkit.app',
     'https://authkit.app.elsewhere.test',
+    'https://elsewhere.test/https://quiet-harbour-12.authkit.app',
     'http://127.0.0.1:3000',
   ])('refuses permissions for assistants signed under %s', function (address: string) {
     expect(function () {
@@ -48,5 +49,24 @@ describe('requireWorkOS', function () {
     expect(function () {
       requireWorkOS({ WORKOS_API_HOSTNAME: '127.0.0.1' });
     }).not.toThrow();
+  });
+});
+
+describe('requireIssuer', function () {
+  it('names who signs the permissions of assistants', function () {
+    expect(requireIssuer({ ...KEYS, VERCEL_ENV: 'production' })).toBe(KEYS.WORKOS_AUTHKIT_DOMAIN);
+    expect(requireIssuer({ WORKOS_AUTHKIT_DOMAIN: 'http://127.0.0.1:3000' })).toBe('http://127.0.0.1:3000');
+  });
+
+  it('refuses a stand-in for WorkOS on Vercel', function () {
+    expect(function () {
+      requireIssuer({ ...KEYS, VERCEL_ENV: 'production', WORKOS_AUTHKIT_DOMAIN: 'http://127.0.0.1:3000' });
+    }).toThrow('WORKOS_AUTHKIT_DOMAIN');
+  });
+
+  it.each([undefined, ''])('refuses to name nobody when the variable is %j', function (value: string | undefined) {
+    expect(function () {
+      requireIssuer({ WORKOS_AUTHKIT_DOMAIN: value });
+    }).toThrow('WORKOS_AUTHKIT_DOMAIN');
   });
 });

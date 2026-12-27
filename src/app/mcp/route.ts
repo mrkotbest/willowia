@@ -3,7 +3,7 @@ import { admit } from '../../assistants/access.ts';
 import { createServer } from '../../assistants/server.ts';
 import { log } from '../../log.ts';
 
-// The sites of assistants, in case one of them calls from its own pages. Any other site has no business here.
+// The sites of assistants, in case one of them names its own as the origin of a request. Any other has no business here.
 const ORIGINS: string[] = ['chatgpt.com', 'claude.ai', 'claude.com'];
 
 const handler = createMcpHandler(createServer, { onerror: report });

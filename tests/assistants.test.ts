@@ -4,7 +4,7 @@ import { inventAddress, signIn } from './sign-in.ts';
 
 test.use({ locale: 'en-GB' });
 
-test('an assistant is let in once, and the book it adds shows on the site', async function run({ page, baseURL }): Promise<void> {
+test('an author lets an assistant in, and the book it adds shows on the site', async function run({ page, baseURL }): Promise<void> {
   const address: string = inventAddress();
 
   await signIn(page, address);
