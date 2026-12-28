@@ -32,10 +32,10 @@ test.describe('in a Russian browser', function russian(): void {
 
     await page.goto('/privacy');
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-    await expect(page.getByRole('heading', { level: 1, name: 'Privacy' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Privacy policy' })).toBeVisible();
 
     await chooseInMenu(page, 'Language', 'As in the browser');
-    await expect(page.getByRole('heading', { level: 1, name: 'Конфиденциальность' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Политика конфиденциальности' })).toBeVisible();
   });
 
   test('language and theme are chosen in the menus with the keyboard alone', async function run({ page }): Promise<void> {
