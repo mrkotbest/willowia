@@ -1,18 +1,15 @@
 import type { Metadata } from 'next';
-import { Literata } from 'next/font/google';
 import type { ReactNode } from 'react';
-import { readChosenTheme, readLanguage } from '../settings/settings.ts';
+import { readChoices, readLanguage, readTexts } from '../settings/settings.ts';
+import { site as english } from '../texts/en/site.ts';
+import { site as russian } from '../texts/ru/site.ts';
 import './globals.css';
-
-// Downloaded while the site is built and served from its own address.
-const literata = Literata({ subsets: ['latin', 'cyrillic'], axes: ['opsz'], variable: '--literata' });
+import { Root } from './root.tsx';
 
 export const metadata: Metadata = { title: 'Willowia' };
 
 export default async function Layout({ children }: { children: ReactNode }) {
-  return (
-    <html lang={await readLanguage()} data-theme={await readChosenTheme()} className={literata.variable}>
-      <body>{children}</body>
-    </html>
-  );
+  const texts = await readTexts({ en: english, ru: russian });
+
+  return <Root language={await readLanguage()} saved={await readChoices()} texts={texts}>{children}</Root>;
 }

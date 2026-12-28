@@ -1,0 +1,53 @@
+[data-colour='willow'] {
+  --background: light-dark(#ffffff, #171c1a);
+  --foreground: light-dark(#17211d, #e5ebe8);
+  --card: light-dark(#ffffff, #1d2320);
+  --popover: light-dark(#ffffff, #212825);
+  --primary: light-dark(#1b6549, #82cba8);
+  --primary-foreground: light-dark(#ffffff, #0c1f17);
+  --muted: light-dark(#edf2ef, #2c3632);
+  --muted-foreground: light-dark(#5b6963, #9aa8a1);
+  --destructive: light-dark(#b3364a, #ef8a98);
+  --border: light-dark(#dfe6e2, #2b3431);
+  --input: light-dark(#cdd8d2, #3b4743);
+  --ring: light-dark(#478c70, #5fa987);
+  --sidebar: light-dark(#f2f5f3, #0f1312);
+  --sidebar-accent: light-dark(#e2e9e5, #1f2624);
+  --glow: light-dark(#bfe0cf, #24493a);
+}
+
+[data-colour='dusk'] {
+  --background: light-dark(#ffffff, #141826);
+  --foreground: light-dark(#191e30, #eceef6);
+  --card: light-dark(#ffffff, #1c2133);
+  --popover: light-dark(#ffffff, #232940);
+  --primary: light-dark(#28356a, #f0cf6c);
+  --primary-foreground: light-dark(#ffffff, #231d08);
+  --muted: light-dark(#eceef5, #2f3652);
+  --muted-foreground: light-dark(#5c647b, #a2a9c0);
+  --destructive: light-dark(#b3364a, #f08f9c);
+  --border: light-dark(#dcdfea, #2a3047);
+  --input: light-dark(#c8cddd, #3c4462);
+  --ring: light-dark(#617ac4, #8b9bd4);
+  --sidebar: light-dark(#f1f3f8, #0f1220);
+  --sidebar-accent: light-dark(#dfe3ee, #20263a);
+  --glow: light-dark(#f3dd94, #3b4675);
+}
+
+[data-colour='berry'] {
+  --background: light-dark(#ffffff, #1b161c);
+  --foreground: light-dark(#241b26, #ede6ee);
+  --card: light-dark(#ffffff, #221c23);
+  --popover: light-dark(#ffffff, #2a222b);
+  --primary: light-dark(#7c2a54, #e6a0c0);
+  --primary-foreground: light-dark(#ffffff, #2c0e1c);
+  --muted: light-dark(#f3eef3, #382e39);
+  --muted-foreground: light-dark(#6b5f6e, #ab9fad);
+  --destructive: light-dark(#b32f3f, #f08f9c);
+  --border: light-dark(#e8e0e8, #342b35);
+  --input: light-dark(#d8ccd8, #4a3e4b);
+  --ring: light-dark(#b4688a, #c57fa0);
+  --sidebar: light-dark(#f7f4f7, #130f14);
+  --sidebar-accent: light-dark(#ebe3eb, #241d25);
+  --glow: light-dark(#f0c9dc, #5a2b44);
+}

@@ -1,0 +1,67 @@
+/* Whatever opens over the page: it fades in and grows, and slides a little from the side it hangs on. */
+.growing {
+  transform-origin: var(--transform-origin);
+  transition-duration: 100ms;
+  transition-property: opacity, scale, translate;
+}
+
+.growing[data-starting-style],
+.growing[data-ending-style] {
+  opacity: 0;
+  scale: 0.95;
+}
+
+.growing[data-starting-style][data-side='bottom'] {
+  translate: 0 -0.5rem;
+}
+
+.growing[data-starting-style][data-side='top'] {
+  translate: 0 0.5rem;
+}
+
+.fading {
+  transition: opacity 100ms;
+}
+
+.fading[data-starting-style],
+.fading[data-ending-style] {
+  opacity: 0;
+}
+
+/* Notices lie on one another, the newest in front, and spread out under the pointer or with the focus. */
+.notice {
+  --gap: 0.75rem;
+  --shrink: calc(var(--toast-index) * 0.1);
+  --height: var(--toast-frontmost-height, var(--toast-height));
+  --swipe: var(--toast-swipe-movement-x) var(--toast-swipe-movement-y);
+
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  z-index: calc(1000 - var(--toast-index));
+  width: 100%;
+  height: var(--height);
+  overflow: clip;
+  transform-origin: bottom;
+  translate: var(--swipe);
+  transform: translateY(calc(var(--toast-index) * var(--gap) * -1 - var(--shrink) * var(--height))) scale(calc(1 - var(--shrink)));
+  transition: transform 500ms cubic-bezier(0.22, 1, 0.36, 1), opacity 500ms, height 150ms;
+}
+
+.notice[data-expanded] {
+  height: var(--toast-height);
+  transform: translateY(calc(var(--toast-offset-y) * -1 - var(--toast-index) * var(--gap)));
+}
+
+.notice[data-starting-style],
+.notice[data-ending-style] {
+  transform: translateY(150%);
+}
+
+.notice[data-ending-style][data-swipe-direction='right'] {
+  transform: translateX(150%);
+}
+
+.notice[data-limited] {
+  opacity: 0;
+}

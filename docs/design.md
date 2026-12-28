@@ -172,7 +172,7 @@ Pages are built for 374, 1180 and 2560 px, in both themes. **A phone** is a wind
 
 | Width | What changes |
 |---|---|
-| under 640 px | The saving note loses its words. The search of a section moves from the header to the top of the page. The board's Arrange and What is missing move into its menu. The settings fill the screen, their list of panes becomes a select and the theme choice shows icons only. A cover choice, a crop and the showcase stack. The roles under people on the start page are hidden. A dialog's buttons stand one under another, the main one first. Page padding at the sides of the shelf and the visitor pages is 20 px instead of 32. The shelf has two columns of covers |
+| under 640 px | The saving note loses its words. The search of a section moves from the header to the top of the page. The board's Arrange and What is missing move into its menu. The settings fill the screen, their list of panes becomes a select and the theme choice shows icons only. A cover choice, a crop and the showcase stack. The summaries under the cards on the start page are hidden. A dialog's buttons stand one under another, the main one first. Page padding at the sides of the shelf and the visitor pages is 20 px instead of 32. The shelf has two columns of covers |
 | under 768 px | The tree is a sheet from the left, opened by the button in the header. Row actions and counts are always shown, and so is the menu of a tile. The card panel on a board covers the page. The tree's edge cannot be dragged. The key hint of the search is hidden |
 | under 1024 px | The list of cards beside an open card is hidden. In the header only the last crumb shows. The history shows the list or one change, not both. The start page has one column. The shelf has three columns, from 1024 px five |
 | under 1280 px | The card panel on a board is 384 px wide instead of 448 |
@@ -244,16 +244,16 @@ The first page of a visitor. A **sky** fills the window, a **willow** hangs from
 
 **The little story** lies in a box of 560 × 460 units with the proportion of 56 : 46, and everything is placed by percentages of it. The moon stands behind it, a disc 96 % of its height, centred.
 
-| Card | Place (x, y) | Name | Role |
+| Card | Place (x, y) | Name | Summary |
 |---|---|---|---|
 | Anna | 118, 108 | Anna | Archivist |
 | Mark | 440, 150 | Mark | Lighthouse keeper |
 | Olga | 330, 372 | Olga | Mark's sister |
 | Letter | 96, 330 | Letter | Unsigned |
 
-A card is a face of 56 px in a ring of 3 px in `card` with a medium shadow, and under it a plate in `card` (10 px radius, 8 px by 2 px of padding, small shadow) with the name (Interface step, 500) and the role (Small step, `muted-foreground`; hidden under 640 px). The block is 128 px wide, centred on its place and lifted by 31 px. The three people are drawn faces (see Own drawings); the letter is a disc in `muted` with a mail icon of 20 px in `primary`.
+A card is a face of 56 px in a ring of 3 px in `card` with a medium shadow, and under it a plate in `card` (10 px radius, 8 px by 2 px of padding, small shadow) with the name (Interface step, 500) and the summary (Small step, `muted-foreground`; hidden under 640 px). The block is 128 px wide, centred on its place and lifted by 31 px. The three people are drawn faces (see Own drawings); the letter is a disc in `muted` with a mail icon of 20 px in `primary`.
 
-A thread joins two cards. It is a curve of 2.5 px with round ends whose control point is the middle of the line pushed to the side by 12 % of the line's length (x by the line's height, y by minus its width). The caption lies at the middle of the curve: a pill in `card`, Small step, 10 px by 2 px of padding, small shadow, never wrapped. The colour of a thread tells its mood: warm `#c98f2b`, cold `#b4688a`, calm `#5f9d80`. A thread is drawn from end to end in 0.7 s (ease-out), its caption fades in over 0.35 s after a wait of 0.3 s. Threads have no arrows.
+A thread joins two cards. It is a curve of 2.5 px with round ends whose control point is the middle of the line pushed to the side by 12 % of the line's length (x by the line's height, y by minus its width). The caption lies at the middle of the curve ("not speaking" at 60 % of it from Mark, clear of the caption beside it): a pill in `card`, Small step, 10 px by 2 px of padding, small shadow, never wrapped. Under 640 px it is set in 12 px on a line of 16 with 6 px of padding at the sides, or the longer Russian words would cover one another. The colour of a thread tells its mood: warm `#c98f2b`, cold `#b4688a`, calm `#5f9d80`. A thread is drawn from end to end in 0.7 s (ease-out), its caption fades in over 0.35 s after a wait of 0.3 s. Threads have no arrows.
 
 | Event | Threads |
 |---|---|
@@ -280,7 +280,7 @@ The branches hang by their weight and are carried by the air. The simulation run
 
 - **A breeze** blows from the start. It comes up from a calm over 4 seconds, then rises and falls in waves that never quite repeat: a push of up to 42 px/s of one wave and 22 of another, along the width of the window.
 - **The pointer** blows. Between two moves at least 20 ms and less than 200 ms apart, it makes a puff at its place, carrying 77 % of its speed (less above 760 px/s). Up to 24 puffs live at once. A puff lives 1.1 s, spreads from 90 px to 220 px, moves on with 45 % of its speed and loses its speed by 160 % per second.
-- **A press** is a clap: eight puffs on a ring of 40 px, each flying out at 1100 px/s.
+- **A press** is a clap: eight puffs on a ring of 40 px, each flying out as fast as a puff of the pointer can (77 % of 760 px/s).
 - **Leaves tear off.** A fast pointer (above 640 px/s) or a press may tear a leaf from the end of a branch that is within 130 px sideways and no more than 200 px above it, with a chance of 5 % each. A torn leaf (at most 40 at once) drifts down at 46 px/s, rocks up to 34 px/s sideways, turns, is at 75 % opacity and leaves the window 40 px below its bottom.
 - **Leaves flutter** by themselves, a little, and more where the air moves fast.
 
@@ -492,7 +492,7 @@ Everything is saved as it is changed. Deleting never asks first and offers Undo;
 | saved | a tick, "Saved" |
 | not saved | an alert icon, "Not saved", in `destructive` |
 
-Under 640 px only the icon shows, and it has the word for a screen reader. Settings are kept without a word unless that fails.
+Under 640 px only the icon shows, and it has the word for a screen reader. Settings are kept without a word unless that fails: then the setting goes back to what it was, and a notice says "Not saved".
 
 **Failing.** When saving fails, a strip stands across the top of the page, beside the tree in a book and across the whole window on the shelf, and moves what is below it down so that it covers nothing: a line of `destructive` at 10 % with a bottom line of `destructive` at 30 %, text in `destructive`, an alert icon, "Not saved. What you wrote is still on the page.", and the outline button **Try again**. It stays on every page until everything is saved. Saving is tried again when the connection returns, and the browser asks before the page is closed while anything is unsaved.
 

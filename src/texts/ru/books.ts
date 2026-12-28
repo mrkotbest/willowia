@@ -5,5 +5,4 @@ export const books: typeof english = {
   none: 'Книг пока нет.',
   name: 'Название новой книги',
   add: 'Добавить',
-  signOut: 'Выйти',
 };
