@@ -12,9 +12,12 @@ export const buttonLook = cva(BASE, {
     },
     size: {
       usual: 'h-8 gap-1.5 rounded-lg px-2.5 text-sm has-[>svg:first-child]:pl-2 pointer-coarse:h-10',
+      large: 'h-9 gap-1.5 rounded-lg px-4 text-sm pointer-coarse:h-10',
       entry: 'h-11 rounded-lg px-7 text-base',
       icon: 'size-8 rounded-lg pointer-coarse:size-10',
       smallIcon: 'size-7 rounded-md pointer-coarse:size-10',
+      // It stands in rows that are themselves no higher than a finger needs, so only the area around it grows.
+      tinyIcon: 'size-6 rounded-md pointer-coarse:relative pointer-coarse:after:absolute pointer-coarse:after:-inset-2.25',
     },
   },
   defaultVariants: { kind: 'main', size: 'usual' },

@@ -11,5 +11,5 @@ export async function signIn(page: Page, address: string): Promise<void> {
   await page.goto('/sign-in');
   await page.getByLabel('Email').fill(address);
   await page.getByRole('button', { name: 'Continue' }).click();
-  await expect(page).toHaveURL('/');
+  await expect(page).toHaveURL('/books');
 }

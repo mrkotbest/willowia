@@ -20,11 +20,21 @@
 }
 
 .fading {
-  transition: opacity 100ms;
+  transition: opacity var(--fading, 100ms);
 }
 
 .fading[data-starting-style],
 .fading[data-ending-style] {
+  opacity: 0;
+}
+
+.sliding {
+  transition: opacity 200ms, translate 200ms;
+}
+
+.sliding[data-starting-style],
+.sliding[data-ending-style] {
+  translate: -2.5rem 0;
   opacity: 0;
 }
 
@@ -64,4 +74,14 @@
 
 .notice[data-limited] {
   opacity: 0;
+}
+
+/* A book on its way between the shelf and the showcase is the one thing that moves. */
+::view-transition-group(*) {
+  animation-duration: 250ms;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
 }

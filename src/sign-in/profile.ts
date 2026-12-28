@@ -1,4 +1,5 @@
 import { withAuth } from '@workos-inc/authkit-nextjs';
+import { redirect } from 'next/navigation';
 
 export interface Profile {
   // Not every way of signing in tells a name.
@@ -6,11 +7,11 @@ export interface Profile {
   email: string;
 }
 
-export async function readProfile(): Promise<Profile | undefined> {
+export async function requireProfile(): Promise<Profile> {
   const { user } = await withAuth();
 
   if (user === null)
-    return undefined;
+    redirect('/');
 
   const name: string = [user.firstName, user.lastName].filter(Boolean).join(' ');
 

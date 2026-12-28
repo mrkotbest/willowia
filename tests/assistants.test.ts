@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { connectThroughLogin } from './assistant.ts';
+import { findShowcase, listSections, openTree } from './books.ts';
 import { inventAddress, signIn } from './sign-in.ts';
 
 test.use({ locale: 'en-GB' });
@@ -14,7 +15,8 @@ test('an author lets an assistant in, and the book it adds shows on the site', a
   expect((await assistant.callTool({ name: 'list_books' })).structuredContent).toEqual({ books: [] });
   await assistant.callTool({ name: 'add_book', arguments: { name: 'Winter Post' } });
 
-  await page.goto('/');
-  await page.getByRole('link', { name: 'Winter Post' }).click();
-  await expect(page.getByRole('main').getByRole('listitem')).toHaveText(['Characters', 'Plot', 'World', 'Terms', 'Notes']);
+  await page.goto('/books');
+  await expect(findShowcase(page).getByRole('heading', { name: 'Winter Post' })).toBeVisible();
+  await findShowcase(page).getByRole('link', { name: 'Open the book' }).click();
+  await expect(listSections(await openTree(page))).toHaveText(['Characters', 'Plot', 'Terms', 'Notes']);
 });

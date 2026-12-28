@@ -1,0 +1,10 @@
+[data-dragging],
+[data-dragging] * {
+  cursor: grabbing !important;
+  user-select: none;
+}
+
+/* A finger that rests on something that can be dragged would bring up the menu of its link in Safari. */
+[data-place] {
+  -webkit-touch-callout: none;
+}

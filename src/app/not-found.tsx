@@ -6,5 +6,5 @@ import { DeadEnd } from './dead-end.tsx';
 export default async function NotFound() {
   const { heading, lead, books } = await readTexts({ en: english, ru: russian });
 
-  return <DeadEnd heading={heading} lead={lead} next={books} />;
+  return <DeadEnd heading={heading} lead={lead} next={books} to="/books" />;
 }

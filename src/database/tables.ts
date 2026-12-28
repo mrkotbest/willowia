@@ -1,8 +1,8 @@
 import type { Generated } from 'kysely';
+import type { Drawing } from '../books/drawings.ts';
+import type { Order } from '../books/order.ts';
+import type { Icon, Look, Mark } from '../books/section.ts';
 import type { Language } from '../settings/language.ts';
-
-// What tells the two sections the site depends on from the others, whatever the author calls them.
-export type Mark = 'characters' | 'plot';
 
 export interface Tables {
   authors: {
@@ -15,7 +15,10 @@ export interface Tables {
     id: Generated<string>;
     author: string;
     name: string;
+    drawing: Drawing;
+    section_order: Generated<Order>;
     created_at: Generated<Date>;
+    changed_at: Generated<Date>;
   };
   sections: {
     id: Generated<string>;
@@ -23,6 +26,8 @@ export interface Tables {
     name: string;
     position: number;
     mark: Mark | null;
+    icon: Generated<Icon>;
+    look: Generated<Look>;
   };
   kysely_migration: {
     name: string;

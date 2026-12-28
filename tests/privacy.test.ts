@@ -12,7 +12,7 @@ test.describe('in a Russian browser', function russian(): void {
     await expect(page.getByRole('heading', { level: 1, name: 'Конфиденциальность' })).toBeVisible();
     await expect(page.getByText('Google передаёт')).toBeVisible();
     await expect(page.getByText('Если вы подключите ассистента')).toBeVisible();
-    await expect(page.getByText('запомнить язык, тему и цвет сайта, шрифт и размер текстов')).toBeVisible();
+    await expect(page.getByText('шрифт и размер текстов, последнюю открытую книгу, ширину списка разделов и скрыт ли он')).toBeVisible();
     await expectSoundScreen(page);
   });
 });
@@ -25,7 +25,7 @@ test.describe('in an English browser', function english(): void {
 
     await expect(page.getByText('Google passes on')).toBeVisible();
     await expect(page.getByText('If you connect an assistant')).toBeVisible();
-    await expect(page.getByText('remember your language, theme and colour, and the typeface and size of texts')).toBeVisible();
+    await expect(page.getByText('the book you were in last, the width of the list of sections and whether it is hidden')).toBeVisible();
     await expectSoundScreen(page);
     await page.getByRole('link', { name: 'Willowia', exact: true }).click();
 

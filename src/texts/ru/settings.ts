@@ -5,7 +5,8 @@ import { NAME as RUSSIAN } from './name.ts';
 export const settings: typeof english = {
   heading: 'Настройки',
   general: 'Общие',
-  panes: { look: 'Вид', profile: 'Профиль' },
+  ofBook: 'Книга',
+  panes: { look: 'Вид', profile: 'Профиль', book: 'Название и обложка', sections: 'Все разделы' },
   language: 'Язык',
   languages: { ru: RUSSIAN, en: ENGLISH, automatic: 'Как в браузере' },
   theme: 'Тема',
@@ -18,4 +19,12 @@ export const settings: typeof english = {
   sample: 'Лампа гаснет, если рядом с ней лгут.',
   signedIn: 'Вы вошли как',
   signOut: 'Выйти',
+  notSignedOut: 'Выйти не получилось',
+  bookName: 'Название книги',
+  cover: 'Обложка',
+  order: 'Порядок разделов',
+  icon: 'Значок',
+  icons: { people: 'Люди', route: 'Путь', dictionary: 'Словарь', notes: 'Заметки', places: 'Места', things: 'Вещи', shapes: 'Фигуры' },
+  cards: 'Карточки показывать',
+  looks: { portraits: 'Портретами', slips: 'Записками' },
 };

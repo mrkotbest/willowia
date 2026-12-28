@@ -6,8 +6,11 @@ The theme was to follow the system at first. The maintainer and the author chose
 
 The theme holds for one browser, and so do the colour, the typeface and the size of the text, since a phone and a large screen ask for different ones. The language is also kept with the author's account: signing in brings it to another browser and replaces what was chosen there before. Only the very first sign-in takes the browser's choice along, and signing out removes it from the browser. The account remembers the language of the last browser as well, because an assistant has none, and a book it adds needs names for its sections. Another browser that is already signed in keeps its own cookie until the next sign-in; the sections of a book added on the site are always named in the language shown there.
 
+The width of the tree, whether it is hidden, and the book the author was in last are kept the same way, for one browser each: a phone and a large screen are used for different things. The server cannot set a cookie while it draws a page, so a book asks for it once its page has arrived. Signing out forgets the last book, because the next person has other ones.
+
 Rejected:
 
+- **The last book set by the proxy**, which sees every request and could set it with the page itself: Next.js hides from it whether a page is entered or only loaded ahead, so opening the menu of books would change the showcase.
 - **The language in the address** (`/ru`, `/en`): helps search engines, which never see a book. Every card would have two addresses, an assistant would have to guess which one to give, and an old bookmark would overrule the author's choice. If public pages ever need it, they can have it alone.
 - **Two buttons without an automatic choice**: smaller, but there would be no way back to following the browser.
 - **A translation library**: the texts are typed objects, one file per feature and language. The compiler and a test already refuse a missing text.

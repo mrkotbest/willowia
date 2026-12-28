@@ -5,22 +5,21 @@ import Link from 'next/link';
 import { buttonLook } from '../../parts/button-look.ts';
 import { Submit } from '../../parts/submit.tsx';
 import type { Profile } from '../../sign-in/profile.ts';
-import { leave } from '../actions.ts';
-import type { Texts } from './offers.ts';
+import { useTexts } from '../../texts/use-texts.ts';
+import { AuthorLetter } from '../account/author-letter.tsx';
+import { useSignOut } from '../account/use-sign-out.ts';
 import { Row } from './row.tsx';
 
-interface Properties {
-  texts: Texts;
-  privacy: string;
-  profile: Profile;
-}
+export function ProfilePane({ profile }: { profile: Profile }) {
+  const { settings, site } = useTexts();
+  const { name, email } = profile;
+  const signOut = useSignOut();
 
-export function ProfilePane({ texts, privacy, profile: { name, email } }: Properties) {
   return (
     <>
-      <Row name={texts.signedIn}>
+      <Row name={settings.signedIn}>
         <div className="flex min-w-0 items-center gap-3">
-          <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-full bg-primary/12 text-base font-semibold text-primary uppercase">{(name ?? email).slice(0, 1)}</span>
+          <AuthorLetter profile={profile} className="size-9 text-base" />
           <div className="min-w-0">
             {name !== undefined && <p className="truncate">{name}</p>}
             <p className="truncate text-xs text-muted-foreground">{email}</p>
@@ -30,12 +29,12 @@ export function ProfilePane({ texts, privacy, profile: { name, email } }: Proper
       <div className="mt-4 flex flex-wrap gap-2">
         <Link href="/privacy" className={buttonLook({ kind: 'outline' })}>
           <ShieldCheckIcon />
-          {privacy}
+          {site.privacy}
         </Link>
-        <form action={leave}>
+        <form action={signOut}>
           <Submit kind="outline">
             <LogOutIcon />
-            {texts.signOut}
+            {settings.signOut}
           </Submit>
         </form>
       </div>

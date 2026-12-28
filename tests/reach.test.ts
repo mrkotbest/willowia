@@ -1,12 +1,13 @@
 import { expect, test } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
+import { addBook, openShelf, openTree } from './books.ts';
 import { untilAtRest } from './screen.ts';
 import { inventAddress, signIn } from './sign-in.ts';
 
 // What a finger needs, in pixels.
 const LEAST: number = 40;
 
-const PRESSED: string = 'a, button, input:not([type="hidden"]), [role="combobox"], [role="menuitemradio"], [role="option"]';
+const PRESSED: string = 'a, button, input:not([type="hidden"]), [role="combobox"], [role="menuitem"], [role="menuitemradio"], [role="option"]';
 
 test.use({ locale: 'en-GB' });
 
@@ -26,15 +27,27 @@ test('a finger finds everything a visitor presses', async function run({ page })
 
 test('a finger finds everything an author presses', async function run({ page }): Promise<void> {
   await signIn(page, inventAddress());
-  await page.getByLabel('Name of a new book').fill('Winter Post');
-  await page.getByRole('button', { name: 'Add' }).tap();
-  await expect(page.getByRole('link', { name: 'Winter Post' })).toBeVisible();
-  await expectReach(page, page.locator('body'));
+  await addBook(page, 'The Glass Harbour');
+  await expectReach(page, page.getByRole('main'));
 
-  await page.goto('/?settings=profile');
+  const tree = await openTree(page);
+
+  await expectReach(page, tree);
+  await tree.getByRole('button', { name: 'Actions: Plot' }).tap();
+  await expectReach(page, page.getByRole('menu'));
+
+  await addBook(page, 'Winter Post');
+  await openShelf(page);
+  await expectReach(page, page.locator('body'));
+  await page.getByRole('button', { name: 'Book', exact: true }).tap();
+  // Without a name the main button cannot be pressed yet.
+  await page.getByRole('dialog').getByLabel('Name', { exact: true }).fill('Night Tram');
   await expectReach(page, page.getByRole('dialog'));
 
-  await page.goto('/?settings=look');
+  await page.goto('/books?settings=profile');
+  await expectReach(page, page.getByRole('dialog'));
+
+  await page.goto('/books?settings=look');
   await expectReach(page, page.getByRole('dialog'));
   await page.getByRole('combobox', { name: 'Typeface of texts' }).tap();
   await expectReach(page, page.getByRole('listbox'));

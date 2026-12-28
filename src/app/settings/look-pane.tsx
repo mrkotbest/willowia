@@ -5,9 +5,9 @@ import { Slider } from '../../parts/slider.tsx';
 import { CHOICES } from '../../settings/choices.ts';
 import type { Choices } from '../../settings/choices.ts';
 import { useSetting } from '../../settings/use-setting.ts';
+import { useTexts } from '../../texts/use-texts.ts';
 import { ColourToggles } from './colour-toggles.tsx';
 import { offerLanguages } from './offers.ts';
-import type { Texts } from './offers.ts';
 import { Row } from './row.tsx';
 import { ThemeToggles } from './theme-toggles.tsx';
 
@@ -20,12 +20,13 @@ const FACES: Record<Choices['typeface'], string> = {
   source: 'font-(family-name:--source)',
 };
 
-export function LookPane({ texts }: { texts: Texts }) {
+export function LookPane() {
+  const { settings } = useTexts();
   const [language, chooseLanguage] = useSetting('language');
   const [typeface, chooseTypeface] = useSetting('typeface');
   const [size, chooseSize] = useSetting('size');
   const typefaces = CHOICES.typeface.map(function offer(value: Choices['typeface']) {
-    return { value, name: texts.typefaces[value], className: FACES[value] };
+    return { value, name: settings.typefaces[value], className: FACES[value] };
   });
 
   function moveSlider(index: number): void {
@@ -34,22 +35,22 @@ export function LookPane({ texts }: { texts: Texts }) {
 
   return (
     <>
-      <Row name={texts.language}>
-        <ChoiceList name={texts.language} choices={offerLanguages(texts.languages)} value={language} onChoose={chooseLanguage} className={LIST} />
+      <Row name={settings.language}>
+        <ChoiceList name={settings.language} choices={offerLanguages(settings.languages)} value={language} onChoose={chooseLanguage} className={LIST} />
       </Row>
-      <Row name={texts.theme}>
-        <ThemeToggles texts={texts} />
+      <Row name={settings.theme}>
+        <ThemeToggles />
       </Row>
-      <Row name={texts.colour}>
-        <ColourToggles texts={texts} />
+      <Row name={settings.colour}>
+        <ColourToggles />
       </Row>
-      <Row name={texts.typeface}>
-        <ChoiceList name={texts.typeface} choices={typefaces} value={typeface} onChoose={chooseTypeface} className={LIST} />
+      <Row name={settings.typeface}>
+        <ChoiceList name={settings.typeface} choices={typefaces} value={typeface} onChoose={chooseTypeface} className={LIST} />
       </Row>
-      <Row name={texts.size}>
-        <Slider name={texts.size} least={0} most={CHOICES.size.length - 1} value={CHOICES.size.indexOf(size)} shown={size} onChoose={moveSlider} />
+      <Row name={settings.size}>
+        <Slider name={settings.size} least={0} most={CHOICES.size.length - 1} value={CHOICES.size.indexOf(size)} shown={size} onChoose={moveSlider} />
       </Row>
-      <p className="mt-3 rounded-lg bg-muted px-4 py-3 font-reading text-reading">{texts.sample}</p>
+      <p className="mt-3 rounded-lg bg-muted px-4 py-3 font-reading text-reading">{settings.sample}</p>
     </>
   );
 }

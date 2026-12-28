@@ -13,12 +13,19 @@ export async function chooseInMenu(page: Page, menu: string, name: string): Prom
 
 // A choice shows before it is kept, and a page loaded in between would not know of it.
 export async function untilSaved(page: Page, choose: () => Promise<void>): Promise<void> {
-  const saved = page.waitForEvent('requestfinished', function isChoice(request: Request): boolean {
-    return request.method() === 'POST';
-  });
+  // Something sent before may still be under way, so the choice is known by its own request.
+  const sent = page.waitForRequest(isChange);
 
   await choose();
-  await saved;
+
+  const response = await (await sent).response();
+
+  await response?.finished();
+}
+
+// Whatever a page keeps, it sends in this way, and nothing else.
+export function isChange(request: Request): boolean {
+  return request.method() === 'POST';
 }
 
 // Chooses in a list of the settings.

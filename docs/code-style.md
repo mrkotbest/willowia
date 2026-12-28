@@ -4,7 +4,7 @@ These rules win over the habits of libraries, samples and generated code. Where 
 
 ## Naming and structure
 
-- English in identifiers and comments. Russian only in interface texts and test data.
+- English in identifiers and comments. Russian only in interface texts, in test data, and in a migration that looks for names the site has given.
 - Names are short and say what the thing is, without abbreviations.
 - One class or component per file.
 - In a class: constants and fields, properties, constructor, then methods from public to private. No region markers.
