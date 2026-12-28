@@ -254,12 +254,14 @@ test.describe('of an author who is signed in', function signedIn(): void {
 
   test('the menu of the author changes the theme and signs out', async function run({ page, colorScheme }): Promise<void> {
     const theme: string = colorScheme === 'dark' ? 'Light' : 'Dark';
+    const choice = page.getByRole('menuitemradio', { name: theme });
 
     await page.getByRole('button', { name: 'Profile and settings' }).click();
     await page.getByRole('menuitem', { name: 'Theme' }).click();
+    await expect(choice).toBeVisible();
     await expectSoundScreen(page);
     await untilSaved(page, function choose(): Promise<void> {
-      return page.getByRole('menuitemradio', { name: theme }).click();
+      return choice.click();
     });
     await expect(page.locator('html')).toHaveAttribute('data-theme', theme.toLowerCase());
 

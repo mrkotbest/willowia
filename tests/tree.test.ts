@@ -81,11 +81,13 @@ test('the name of the book leads to the other books and to the shelf', async fun
   await addBook(page, 'Winter Post');
 
   const tree = await openTree(page);
+  const first = page.getByRole('menuitem', { name: 'The Glass Harbour' });
   const left: string = page.url();
 
   await tree.getByRole('button', { name: 'Winter Post' }).click();
+  await expect(first).toBeVisible();
   await expectSoundScreen(page);
-  await page.getByRole('menuitem', { name: 'The Glass Harbour' }).click();
+  await first.click();
   await expect(page).not.toHaveURL(left);
 
   const other = await openTree(page);
