@@ -23,4 +23,10 @@ export async function untilAtRest(page: Page): Promise<void> {
       return animation.playState === 'finished';
     });
   });
+  // WebKit calls a transition finished before it has drawn the end of it.
+  await page.evaluate(function draw(): Promise<number> {
+    return new Promise<number>(function wait(resolve): void {
+      requestAnimationFrame(resolve);
+    });
+  });
 }
