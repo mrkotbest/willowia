@@ -1,10 +1,13 @@
 import { expect, test } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
+import { addBook, openShelf } from './books.ts';
 import { measureRing } from './ring.ts';
 import { untilAtRest } from './screen.ts';
 import { inventAddress, signIn } from './sign-in.ts';
 
 const COLOURS: string[] = ['willow', 'dusk', 'berry'];
+
+const PANES: string[] = ['look', 'profile', 'book', 'sections'];
 
 const REACHED: string = 'a, button, input:not([type="hidden"]), [role="combobox"]';
 
@@ -19,26 +22,43 @@ test.skip(function isOtherWidth({ viewport }): boolean {
 }, 'The colours are the same at every width.');
 
 for (const colour of COLOURS) {
-  test(`the focus is seen wherever a visitor goes in ${colour}`, async function run({ page, context, baseURL }): Promise<void> {
-    await context.addCookies([{ name: 'colour', value: colour, url: baseURL ?? '' }]);
-
-    for (const address of ['/', '/privacy', '/refused']) {
+  for (const address of ['/', '/privacy', '/refused']) {
+    test(`the focus is seen at ${address} in ${colour}`, async function run({ page, context, baseURL }): Promise<void> {
+      await context.addCookies([{ name: 'colour', value: colour, url: baseURL ?? '' }]);
       await page.goto(address);
       // The branches move on, so what lies around a button is the sky behind them.
       await page.addStyleTag({ content: 'canvas { visibility: hidden; }' });
       await expectSeenFocus(page, page.locator(REACHED));
-    }
-  });
+    });
+  }
 
-  test(`the focus is seen wherever an author goes in ${colour}`, async function run({ page, context, baseURL }): Promise<void> {
+  test(`the focus is seen in a book in ${colour}`, async function run({ page, context, baseURL }): Promise<void> {
     await context.addCookies([{ name: 'colour', value: colour, url: baseURL ?? '' }]);
     await signIn(page, inventAddress());
+    await addBook(page, 'The Glass Harbour');
+    // After a press of the mouse a browser does not show the focus, and a page loaded anew knows of none.
+    await page.reload();
     await expectSeenFocus(page, page.locator(REACHED));
-    await page.goto('/?settings=look');
-    await expectSeenFocus(page, page.getByRole('dialog').locator(REACHED));
-    await page.goto('/?settings=profile');
-    await expectSeenFocus(page, page.getByRole('dialog').locator(REACHED));
   });
+
+  test(`the focus is seen on the shelf in ${colour}`, async function run({ page, context, baseURL }): Promise<void> {
+    await context.addCookies([{ name: 'colour', value: colour, url: baseURL ?? '' }]);
+    await signIn(page, inventAddress());
+    await addBook(page, 'The Glass Harbour');
+    await addBook(page, 'Winter Post');
+    await openShelf(page);
+    await expectSeenFocus(page, page.locator(REACHED));
+  });
+
+  for (const pane of PANES) {
+    test(`the focus is seen in the settings, ${pane}, in ${colour}`, async function run({ page, context, baseURL }): Promise<void> {
+      await context.addCookies([{ name: 'colour', value: colour, url: baseURL ?? '' }]);
+      await signIn(page, inventAddress());
+      await addBook(page, 'The Glass Harbour');
+      await page.goto(`${new URL(page.url()).pathname}?settings=${pane}`);
+      await expectSeenFocus(page, page.getByRole('dialog').locator(REACHED));
+    });
+  }
 
   test(`the focus is seen in menus and lists in ${colour}`, async function run({ page, context, baseURL }): Promise<void> {
     await context.addCookies([{ name: 'colour', value: colour, url: baseURL ?? '' }]);
@@ -49,7 +69,7 @@ for (const colour of COLOURS) {
     await expectSeenFocus(page, page.getByRole('menuitemradio'));
 
     await signIn(page, inventAddress());
-    await page.goto('/?settings=look');
+    await page.goto('/books?settings=look');
     await page.getByRole('combobox', { name: 'Language' }).focus();
     await page.keyboard.press('Enter');
     await expectSeenFocus(page, page.getByRole('option'));

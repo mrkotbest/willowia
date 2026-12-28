@@ -1,48 +1,49 @@
+import { sql } from 'kysely';
+import type { Book, OpenBook } from '../books/book.ts';
+import { DRAWINGS, drawingInTurn } from '../books/drawings.ts';
+import type { Drawing } from '../books/drawings.ts';
+import { inOrder } from '../books/order.ts';
 import type { Database } from '../database/database.ts';
-import type { Mark } from '../database/tables.ts';
+import { LANGUAGES } from '../settings/language.ts';
 import type { Language } from '../settings/language.ts';
 import { sections as english } from '../texts/en/sections.ts';
 import { sections as russian } from '../texts/ru/sections.ts';
-import { MissingBook } from './missing-book.ts';
-import { UnusableName } from './unusable-name.ts';
+import { BOOK_COLUMNS } from './book-columns.ts';
+import { changeBook } from './change-book.ts';
+import { requireName } from './names.ts';
+import { requireBook } from './require-book.ts';
+import { requireChoice, requireOptionalChoice } from './require-choice.ts';
+import { SECTION_COLUMNS } from './section-columns.ts';
 
-export const LONGEST_NAME: number = 200;
+interface Options {
+  drawing?: Drawing;
+  language?: Language;
+}
 
 const SECTIONS: Record<Language, typeof english> = { en: english, ru: russian };
-const IDENTIFIER: RegExp = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
-const GAPS: RegExp = /[\s\p{Cc}]+/gu;
-
-interface Book {
-  id: string;
-  name: string;
-}
-
-interface Section {
-  id: string;
-  name: string;
-  mark: Mark | null;
-}
-
-interface OpenBook extends Book {
-  sections: Section[];
-}
 
 // The site says which language it is shown in; without one the sections are named in the language kept with the account.
-export async function addBook(database: Database, author: string, name: string, language?: Language): Promise<Book> {
+// Without a drawing the book gets the next one in the turn of the author's books.
+export async function addBook(database: Database, author: string, name: string, { drawing, language }: Options = {}): Promise<Book> {
   const usable: string = requireName(name);
+  const chosen: Drawing | undefined = requireOptionalChoice('drawing', DRAWINGS, drawing);
+  const spoken: Language | undefined = requireOptionalChoice('language', LANGUAGES, language);
 
   return database.transaction().execute(async function add(transaction): Promise<Book> {
-    const texts = SECTIONS[language ?? await readLanguage(transaction, author)];
-    const book = await transaction.insertInto('books').values({ author, name: usable }).returning(['id', 'name']).executeTakeFirstOrThrow();
+    const texts = SECTIONS[spoken ?? await readLanguage(transaction, author)];
+    const book = await transaction
+      .insertInto('books')
+      .values({ author, name: usable, drawing: chosen ?? await readNextDrawing(transaction, author) })
+      .returning(BOOK_COLUMNS)
+      .executeTakeFirstOrThrow();
 
     await transaction
       .insertInto('sections')
       .values([
-        { book: book.id, position: 0, name: texts.characters, mark: 'characters' },
-        { book: book.id, position: 1, name: texts.plot, mark: 'plot' },
-        { book: book.id, position: 2, name: texts.world, mark: null },
-        { book: book.id, position: 3, name: texts.terms, mark: null },
-        { book: book.id, position: 4, name: texts.notes, mark: null },
+        { book: book.id, position: 0, name: texts.characters, mark: 'characters', icon: 'people', look: 'portraits' },
+        { book: book.id, position: 1, name: texts.plot, mark: 'plot', icon: 'route', look: 'slips' },
+        { book: book.id, position: 2, name: texts.terms, mark: null, icon: 'dictionary', look: 'slips' },
+        { book: book.id, position: 3, name: texts.notes, mark: null, icon: 'notes', look: 'slips' },
       ])
       .execute();
 
@@ -51,37 +52,34 @@ export async function addBook(database: Database, author: string, name: string, 
 }
 
 export async function listBooks(database: Database, author: string): Promise<Book[]> {
-  return database.selectFrom('books').select(['id', 'name']).where('author', '=', author).orderBy('created_at').orderBy('id').execute();
+  return database
+    .selectFrom('books')
+    .select(BOOK_COLUMNS)
+    .where('author', '=', author)
+    .orderBy('changed_at', 'desc')
+    .orderBy('id', 'desc')
+    .execute();
 }
 
 export async function readBook(database: Database, author: string, id: string): Promise<OpenBook> {
   const book = await requireBook(database, author, id);
-  const sections = await database.selectFrom('sections').select(['id', 'name', 'mark']).where('book', '=', book.id).orderBy('position').execute();
+  const sections = await database.selectFrom('sections').select(SECTION_COLUMNS).where('book', '=', book.id).orderBy('position').orderBy('id').execute();
 
-  return { ...book, sections };
+  return { ...book, sections: inOrder(sections, book.order) };
 }
 
-async function requireBook(database: Database, author: string, id: string): Promise<Book> {
-  // The database would answer anything that is not an identifier with an error of its own.
-  if (!IDENTIFIER.test(id))
-    throw new MissingBook();
-
-  const book = await database.selectFrom('books').select(['id', 'name']).where('id', '=', id).where('author', '=', author).executeTakeFirst();
-
-  if (book === undefined)
-    throw new MissingBook();
-
-  return book;
+export async function renameBook(database: Database, author: string, id: string, name: string): Promise<void> {
+  await changeBook(database, author, id, { name: requireName(name) });
 }
 
-// A name is one line, though a pasted one may bring tabs and line breaks along.
-function requireName(name: string): string {
-  const line: string = name.replace(GAPS, ' ').trim();
+export async function chooseDrawing(database: Database, author: string, id: string, drawing: Drawing): Promise<void> {
+  await changeBook(database, author, id, { drawing: requireChoice('drawing', DRAWINGS, drawing) });
+}
 
-  if (line === '' || line.length > LONGEST_NAME)
-    throw new UnusableName(LONGEST_NAME);
+async function readNextDrawing(database: Database, author: string): Promise<Drawing> {
+  const { books } = await database.selectFrom('books').select(sql<number>`count(*)::int`.as('books')).where('author', '=', author).executeTakeFirstOrThrow();
 
-  return line;
+  return drawingInTurn(books);
 }
 
 async function readLanguage(database: Database, author: string): Promise<Language> {

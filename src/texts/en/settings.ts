@@ -4,7 +4,8 @@ import { NAME as ENGLISH } from './name.ts';
 export const settings = {
   heading: 'Settings',
   general: 'General',
-  panes: { look: 'Look', profile: 'Profile' },
+  ofBook: 'Book',
+  panes: { look: 'Look', profile: 'Profile', book: 'Name and cover', sections: 'All sections' },
   language: 'Language',
   languages: { ru: RUSSIAN, en: ENGLISH, automatic: 'As in the browser' },
   theme: 'Theme',
@@ -17,4 +18,12 @@ export const settings = {
   sample: 'The lamp goes out when someone lies beside it.',
   signedIn: 'Signed in as',
   signOut: 'Sign out',
+  notSignedOut: 'Signing out did not work',
+  bookName: 'Name of the book',
+  cover: 'Cover',
+  order: 'Order of sections',
+  icon: 'Icon',
+  icons: { people: 'People', route: 'Route', dictionary: 'Dictionary', notes: 'Notes', places: 'Places', things: 'Things', shapes: 'Shapes' },
+  cards: 'Cards are shown as',
+  looks: { portraits: 'Portraits', slips: 'Slips' },
 };

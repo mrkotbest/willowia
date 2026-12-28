@@ -16,6 +16,10 @@ _Avoid_: Project, story, history
 The page with all books of an author. The one she was in last lies in its **showcase**.
 _Avoid_: Library, dashboard
 
+**Cover**:
+What a book shows on the shelf: one of eight **drawings**, or a picture of the author's.
+_Avoid_: Thumbnail, image
+
 **Manuscript**:
 The text of the chapters, kept by the author outside Willowia.
 _Avoid_: Book, document

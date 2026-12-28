@@ -40,9 +40,9 @@ export function ChoiceList<Value extends string>({ name, choices, value, onChoos
         <Select.Positioner sideOffset={4} align="start" alignItemWithTrigger={false} className="z-50">
           <Select.Popup className={cn(popupLook, 'w-(--anchor-width) min-w-36')}>
             <Select.List>
-              {choices.map(function draw({ value: own, name: words, icon: Icon, language, className: look }) {
+              {choices.map(function draw({ value: own, name: words, icon: Icon, language, nested, className: look }) {
                 return (
-                  <Select.Item key={own} value={own} lang={language} className={cn(rowLook, look)}>
+                  <Select.Item key={own} value={own} lang={language} className={cn(rowLook, nested && 'pl-6', look)}>
                     {Icon && <Icon />}
                     <Select.ItemText>{words}</Select.ItemText>
                     <Select.ItemIndicator className="absolute right-2">

@@ -7,18 +7,18 @@ import { Button } from './button.tsx';
 import { Tooltip } from './tooltip.tsx';
 import { useReady } from './use-ready.ts';
 
-interface Properties extends Omit<ComponentProps<typeof Button>, 'aria-label' | 'children' | 'disabled' | 'kind'> {
+interface Properties extends Omit<ComponentProps<typeof Button>, 'aria-label' | 'children' | 'disabled'> {
   icon: LucideIcon;
   name: string;
 }
 
-export function IconButton({ icon: Icon, name, size = 'icon', className, ...properties }: Properties) {
+export function IconButton({ icon: Icon, name, kind = 'quiet', size = 'icon', className, ...properties }: Properties) {
   const ready: boolean = useReady();
 
   // What opens a menu passes its own word on being disabled along, so ours comes last.
   return (
     <Tooltip words={name}>
-      <Button {...properties} kind="quiet" size={size} aria-label={name} disabled={!ready} className={cn('disabled:opacity-100', className)}>
+      <Button {...properties} kind={kind} size={size} aria-label={name} disabled={!ready} className={cn('disabled:opacity-100', className)}>
         <Icon />
       </Button>
     </Tooltip>

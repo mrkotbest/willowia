@@ -1,9 +1,8 @@
+import { redirect } from 'next/navigation';
 import { readAuthor } from '../sign-in/author.ts';
-import { Books } from './books.tsx';
 import { Start } from './start.tsx';
 
+// The first page of a visitor; an author's is the shelf.
 export default async function Page() {
-  const author: string | undefined = await readAuthor();
-
-  return author === undefined ? <Start /> : <Books author={author} />;
+  return await readAuthor() === undefined ? <Start /> : redirect('/books');
 }

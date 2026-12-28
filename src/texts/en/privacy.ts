@@ -19,6 +19,6 @@ export const privacy = {
   },
   cookies: {
     heading: 'Cookies',
-    text: 'Cookies keep you signed in and remember your language, theme and colour, and the typeface and size of texts. The one for signing in holds your email address, name and picture address, encrypted. There are no others from Willowia.',
+    text: 'Cookies keep you signed in and remember your language, theme and colour, the typeface and size of texts, the book you were in last, the width of the list of sections and whether it is hidden. The one for signing in holds your email address, name and picture address, encrypted. There are no others from Willowia.',
   },
 };

@@ -9,7 +9,7 @@ import { readBrowserLanguage, readChosenLanguage, remember } from '../../setting
 type Success = Parameters<NonNullable<HandleAuthOptions['onSuccess']>>[0];
 type Failure = Parameters<NonNullable<HandleAuthOptions['onError']>>[0];
 
-export const GET = handleAuth({ onSuccess: enter, onError: refuse });
+export const GET = handleAuth({ returnPathname: '/books', onSuccess: enter, onError: refuse });
 
 async function enter({ user }: Success): Promise<void> {
   const { chosenLanguage } = await enterAuthor(getDatabase(), user.id, { chosen: await readChosenLanguage(), browser: await readBrowserLanguage() });

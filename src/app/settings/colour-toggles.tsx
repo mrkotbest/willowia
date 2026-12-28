@@ -6,17 +6,18 @@ import { Toggles } from '../../parts/toggles.tsx';
 import { CHOICES } from '../../settings/choices.ts';
 import type { Choices } from '../../settings/choices.ts';
 import { useSetting } from '../../settings/use-setting.ts';
-import type { Texts } from './offers.ts';
+import { useTexts } from '../../texts/use-texts.ts';
 
 const ITEM: string = 'w-8 rounded-full focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:w-10';
 
-export function ColourToggles({ texts }: { texts: Texts }) {
+export function ColourToggles() {
+  const { settings } = useTexts();
   const [colour, chooseColour] = useSetting('colour');
   const offered = CHOICES.colour.map(function offer(value: Choices['colour']) {
-    return { value, name: texts.colours[value] };
+    return { value, name: settings.colours[value] };
   });
 
-  return <Toggles name={texts.colour} choices={offered} value={colour} onChoose={chooseColour} className="gap-2" itemClassName={ITEM} draw={draw} />;
+  return <Toggles name={settings.colour} choices={offered} value={colour} onChoose={chooseColour} className="gap-2" itemClassName={ITEM} draw={draw} />;
 }
 
 function draw({ value }: Choice<Choices['colour']>) {

@@ -1,5 +1,5 @@
 import { cookies, headers } from 'next/headers';
-import { AUTOMATIC, FIRST_VISIT, isChoice } from './choices.ts';
+import { AUTOMATIC, FIRST_VISIT, isChoice, NO_BOOK } from './choices.ts';
 import type { Choices, Setting } from './choices.ts';
 import { isLanguage, preferredLanguage } from './language.ts';
 import type { Language } from './language.ts';
@@ -38,6 +38,9 @@ export async function readChoices(): Promise<Choices> {
     colour: readChoice(store, 'colour'),
     typeface: readChoice(store, 'typeface'),
     size: readChoice(store, 'size'),
+    tree: readChoice(store, 'tree'),
+    treeWidth: readChoice(store, 'treeWidth'),
+    book: readChoice(store, 'book'),
   };
 }
 
@@ -45,7 +48,7 @@ export async function readChoices(): Promise<Choices> {
 export async function remember<Name extends Setting>(name: Name, value: Choices[Name]): Promise<void> {
   const store = await cookies();
 
-  if (value === AUTOMATIC) {
+  if (value === AUTOMATIC || value === NO_BOOK) {
     store.delete(name);
 
     return;

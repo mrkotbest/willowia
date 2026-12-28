@@ -1,48 +1,42 @@
 'use client';
 
-import { SettingsIcon } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { useState } from 'react';
+import type { ReactNode } from 'react';
+import { DialogTitle } from '../../parts/dialog-title.tsx';
 import { Dialog } from '../../parts/dialog.tsx';
-import { IconButton } from '../../parts/icon-button.tsx';
-import type { Profile } from '../../sign-in/profile.ts';
-import { LookPane } from './look-pane.tsx';
-import type { Texts } from './offers.ts';
+import { closePane } from './pane-address.ts';
 import { PaneList } from './pane-list.tsx';
 import { PaneSelect } from './pane-select.tsx';
-import type { Pane } from './panes.ts';
-import { ProfilePane } from './profile-pane.tsx';
-import { usePane } from './use-pane.ts';
+import { findPane } from './panes.ts';
+import type { PaneGroup, PaneId } from './panes.ts';
 
 interface Properties {
-  texts: Texts;
-  close: string;
-  privacy: string;
-  profile: Profile;
+  // What the address asks for; nothing means closed.
+  asked: string | undefined;
+  groups: PaneGroup[];
+  home?: () => HTMLElement | null;
+  draw: (pane: PaneId) => ReactNode;
 }
 
-export function SettingsWindow({ texts, close, privacy, profile }: Properties) {
-  const address = usePane();
-  const opener = useRef<HTMLButtonElement>(null);
+// The settings in one window over whatever page is open. Only the pane scrolls: its title and the list stay in sight.
+export function SettingsWindow({ asked, groups, home, draw }: Properties) {
   // While it closes, the window goes on showing what it showed.
-  const [shown, show] = useState<Pane>(address.asked ?? 'look');
+  const [shown, show] = useState<string>(asked ?? '');
+  const pane = findPane(groups, shown);
 
-  if (address.asked !== undefined && address.asked !== shown)
-    show(address.asked);
+  if (asked !== undefined && asked !== shown)
+    show(asked);
 
-  const choice = { texts, current: shown, onChoose: address.turnTo };
-  const aside = (
-    <>
-      <PaneList {...choice} />
-      <PaneSelect {...choice} />
-    </>
-  );
-
-  return (
-    <>
-      <IconButton ref={opener} icon={SettingsIcon} name={texts.heading} aria-haspopup="dialog" onClick={address.open} />
-      <Dialog open={address.asked !== undefined} title={texts.panes[shown]} close={close} onClose={address.close} opener={opener} aside={aside} className="h-160 max-sm:inset-0 max-sm:size-full max-sm:max-h-none max-sm:translate-none max-sm:flex-col max-sm:rounded-none sm:max-w-224">
-        {shown === 'look' ? <LookPane texts={texts} /> : <ProfilePane texts={texts} privacy={privacy} profile={profile} />}
-      </Dialog>
-    </>
+  return pane && (
+    <Dialog open={asked !== undefined} onClose={closePane} home={home} className="h-160 max-sm:inset-0 max-sm:size-full max-sm:max-h-none max-sm:translate-none max-sm:flex-col max-sm:rounded-none sm:max-w-224">
+      <PaneList groups={groups} current={pane.id} />
+      <PaneSelect groups={groups} current={pane.id} />
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+        <header className="flex h-11 shrink-0 items-center border-b pr-12 pl-6 max-sm:sr-only">
+          <DialogTitle>{pane.name}</DialogTitle>
+        </header>
+        <div key={pane.id} className="min-h-0 flex-1 overflow-y-auto px-6 pb-6">{draw(pane.id)}</div>
+      </div>
+    </Dialog>
   );
 }

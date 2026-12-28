@@ -14,6 +14,8 @@ interface Views {
 // The lower half is left out, because a tooltip may open under it.
 export async function measureRing(page: Page, element: Locator): Promise<number> {
   await element.scrollIntoViewIfNeeded();
+  // What is seen only while it has the focus has its size only then.
+  await element.focus();
 
   const box = await element.boundingBox();
 

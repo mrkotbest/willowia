@@ -1,7 +1,15 @@
 export const site = {
   close: 'Close',
+  cancel: 'Cancel',
+  name: 'Name',
+  actions: 'Actions: {name}',
+  account: 'Profile and settings',
   privacy: 'Privacy',
   source: 'Source code',
   notices: 'Notices',
   notSaved: 'Not saved',
+  tooLong: 'A name has at most {most} letters',
+  notLoaded: 'This part of the page did not load',
+  notLoadedLead: 'Loading the page again is usually enough.',
+  reload: 'Load the page again',
 };

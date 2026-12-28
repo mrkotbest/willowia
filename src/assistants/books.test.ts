@@ -41,10 +41,10 @@ describe('an assistant', function () {
     return assistant.callTool({ name, arguments: parameters });
   }
 
-  it('lists the books of its author, by name and identifier', async function () {
+  it('lists the books of its author, by name and identifier, the one changed last first', async function () {
     const first = await addBook(database, anna, 'The Glass Harbour');
     const second = await addBook(database, anna, 'Winter Post');
-    const books = [{ id: first.id, name: 'The Glass Harbour' }, { id: second.id, name: 'Winter Post' }];
+    const books = [{ id: second.id, name: 'Winter Post' }, { id: first.id, name: 'The Glass Harbour' }];
     const { structuredContent, content } = await use('list_books');
 
     expect(structuredContent).toEqual({ books });
@@ -56,19 +56,27 @@ describe('an assistant', function () {
     const { structuredContent } = await use('add_book', { name: 'Зимняя почта' });
     const [book] = await listBooks(database, anna);
 
-    expect(book).toEqual({ id: expect.any(String) as string, name: 'Зимняя почта' });
-    expect(structuredContent).toEqual(book);
-    expect((await use('read_book', { id: book?.id })).structuredContent).toMatchObject({
+    expect(book).toMatchObject({ id: expect.any(String) as string, name: 'Зимняя почта' });
+    expect(structuredContent).toEqual({ id: book?.id, name: 'Зимняя почта' });
+    expect((await use('read_book', { id: book?.id })).structuredContent).toEqual({
       id: book?.id,
       name: 'Зимняя почта',
       sections: [
-        { name: 'Персонажи', mark: 'characters' },
-        { name: 'Сюжет', mark: 'plot' },
-        { name: 'Мир', mark: null },
-        { name: 'Термины', mark: null },
-        { name: 'Заметки', mark: null },
+        { id: expect.any(String) as string, name: 'Персонажи', mark: 'characters' },
+        { id: expect.any(String) as string, name: 'Сюжет', mark: 'plot' },
+        { id: expect.any(String) as string, name: 'Термины', mark: null },
+        { id: expect.any(String) as string, name: 'Заметки', mark: null },
       ],
     });
+  });
+
+  it('gives each book it adds the next drawing in turn', async function () {
+    await use('add_book', { name: 'The Glass Harbour' });
+    await use('add_book', { name: 'Winter Post' });
+
+    expect((await listBooks(database, anna)).map(function pick({ name, drawing }) {
+      return { name, drawing };
+    })).toEqual([{ name: 'Winter Post', drawing: 'river' }, { name: 'The Glass Harbour', drawing: 'willow' }]);
   });
 
   it('is told which tools for books only read, and that none of them deletes or leaves Willowia', async function () {
@@ -98,7 +106,7 @@ describe('an assistant', function () {
   });
 
   it('is told what a usable name is when it gives another one', async function () {
-    expect(await use('add_book', { name: '  ' })).toMatchObject({ isError: true, content: [{ text: expect.stringContaining('one to 200 characters') as string }] });
+    expect(await use('add_book', { name: '  ' })).toMatchObject({ isError: true, content: [{ text: expect.stringContaining('one to 120 characters') as string }] });
     expect(await listBooks(database, anna)).toEqual([]);
   });
 

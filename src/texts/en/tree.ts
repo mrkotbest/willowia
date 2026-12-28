@@ -1,0 +1,16 @@
+export const tree = {
+  skip: 'Skip to the content',
+  toggle: 'Hide or show the list',
+  width: 'Width of the column',
+  sections: 'Sections',
+  newSection: 'New section',
+  rename: 'Rename',
+  earlier: 'Move up',
+  later: 'Move down',
+  place: '{name}: {place} of {count}',
+  order: 'Order',
+  orders: { hand: 'By hand', name: 'A to Z', backwards: 'Z to A' },
+  sectionSettings: 'Section settings',
+  allSettings: 'Settings of all sections',
+  empty: 'Nothing here yet',
+};

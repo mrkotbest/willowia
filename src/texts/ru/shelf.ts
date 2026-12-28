@@ -1,0 +1,30 @@
+import type { shelf as english } from '../en/shelf.ts';
+
+export const shelf: typeof english = {
+  showcase: 'Выбранная книга',
+  others: 'Другие книги',
+  all: 'Все книги',
+  another: 'Другая книга',
+  none: 'Книг пока нет',
+  noneLead: 'Первая начинается с названия.',
+  loading: 'Книги загружаются',
+  changed: 'Последняя правка {when}',
+  open: 'Открыть книгу',
+  openThis: 'Открыть «{name}»',
+  take: 'Взять с полки «{name}»',
+  setUp: 'Название и обложка',
+  add: 'Книга',
+  newBook: 'Новая книга',
+  create: 'Создать',
+  drawing: 'Рисунок',
+  drawings: {
+    willow: 'Ива, зелёная',
+    river: 'Ива, синяя',
+    berry: 'Ива, ягодная',
+    amber: 'Ива, янтарная',
+    slate: 'Ива, серая',
+    salt: 'Маяк',
+    tram: 'Трамвай',
+    garden: 'Сад',
+  },
+};

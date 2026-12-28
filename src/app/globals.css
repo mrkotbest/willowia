@@ -1,5 +1,6 @@
 @import 'tailwindcss' source('..');
 @import './styles/colours.css';
+@import './styles/dragging.css';
 @import './styles/floating.css';
 @import './styles/night.css';
 

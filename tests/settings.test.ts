@@ -1,7 +1,9 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { chooseInList, chooseInMenu, untilSaved } from './choices.ts';
-import { expectSoundScreen } from './screen.ts';
+import { addBook, openTree } from './books.ts';
+import { chooseInList, chooseInMenu, isChange, untilSaved } from './choices.ts';
+import { holdBack } from './hold-back.ts';
+import { expectSoundScreen, LOW_WINDOWS } from './screen.ts';
 import { inventAddress, signIn } from './sign-in.ts';
 
 const PREFERENCES = [
@@ -10,11 +12,6 @@ const PREFERENCES = [
   { accepted: 'de,ru;q=0.8,en;q=0.5', language: 'ru' },
   { accepted: 'ru;q=0.5,en;q=0.6', language: 'en' },
   { accepted: 'en;q=0,ru-RU;q=0.1', language: 'ru' },
-];
-
-const LOW_WINDOWS = [
-  { width: 374, height: 553 },
-  { width: 740, height: 360 },
 ];
 
 for (const { accepted, language } of PREFERENCES) {
@@ -84,38 +81,39 @@ test.describe('of an author who is signed in', function signedIn(): void {
   });
 
   test('the settings open over the page, and the focus comes back however they close', async function run({ page }): Promise<void> {
-    const opener = page.getByRole('button', { name: 'Settings' });
+    const opener = page.getByRole('button', { name: 'Profile and settings' });
     const settings = page.getByRole('dialog', { name: 'Look' });
 
     for (const close of [pressEscape, pressCross, goBack]) {
       await opener.click();
+      await page.getByRole('menuitem', { name: 'Settings' }).click();
       await expect(settings).toBeVisible();
-      await expect(page).toHaveURL('/?settings=look');
+      await expect(page).toHaveURL('/books?settings=look');
 
       await close(page);
       await expect(settings).toHaveCount(0);
-      await expect(page).toHaveURL('/');
+      await expect(page).toHaveURL('/books');
       await expect(opener).toBeFocused();
     }
   });
 
   test('an address leads into the settings, and closing them stays on the page', async function run({ page }): Promise<void> {
-    await page.goto('/?settings=profile');
+    await page.goto('/books?settings=profile');
     await expect(page.getByRole('dialog', { name: 'Profile' })).toBeVisible();
     await expect(page.getByText('Signed in as')).toBeVisible();
     await expectSoundScreen(page);
 
     await pressEscape(page);
     await expect(page.getByRole('dialog')).toHaveCount(0);
-    await expect(page).toHaveURL('/');
-    await expect(page.getByRole('heading', { name: 'My books' })).toBeVisible();
+    await expect(page).toHaveURL('/books');
+    await expect(page.getByRole('heading', { name: 'No books yet' })).toBeVisible();
   });
 
   test('every choice acts at once and is sent with the next page', async function run({ page, colorScheme }): Promise<void> {
     const sample = page.getByText('The lamp goes out');
     const theme: string = colorScheme === 'dark' ? 'light' : 'dark';
 
-    await page.goto('/?settings=look');
+    await page.goto('/books?settings=look');
     await untilSaved(page, function chooseTheme(): Promise<void> {
       return page.getByRole('button', { name: colorScheme === 'dark' ? 'Light' : 'Dark' }).click();
     });
@@ -136,7 +134,7 @@ test.describe('of an author who is signed in', function signedIn(): void {
     await expect(page.getByRole('dialog', { name: 'Вид' })).toBeVisible();
 
     // The answer itself holds the look, so there is nothing to change when the scripts arrive.
-    const answer: string = await (await page.request.get('/')).text();
+    const answer: string = await (await page.request.get('/books')).text();
 
     expect(answer).toContain(`<html lang="ru" data-theme="${theme}" data-colour="berry" data-typeface="source" data-size="20"`);
   });
@@ -145,9 +143,10 @@ test.describe('of an author who is signed in', function signedIn(): void {
     const notices = page.getByRole('region', { name: 'Notices' });
 
     await page.route('**/*', function fail(route): Promise<void> {
-      return route.request().method() === 'POST' ? route.abort() : route.continue();
+      return isChange(route.request()) ? route.abort() : route.continue();
     });
-    await page.getByRole('button', { name: 'Settings' }).click();
+    await page.getByRole('button', { name: 'Profile and settings' }).click();
+    await page.getByRole('menuitem', { name: 'Settings' }).click();
     await page.getByRole('button', { name: 'Willow', exact: true }).click();
 
     // The window with the settings lies over the whole page, and the notice over the window. It stays under the pointer.
@@ -162,8 +161,37 @@ test.describe('of an author who is signed in', function signedIn(): void {
     await expect(page.getByRole('dialog', { name: 'Look' })).toBeVisible();
   });
 
+  test('a choice that is still being kept shows, and holds nothing up', async function run({ page }): Promise<void> {
+    const look = page.locator('html');
+
+    await page.goto('/books?settings=look');
+    await expect(page.getByRole('dialog', { name: 'Look' })).toBeVisible();
+
+    const letGo = await holdBack(page, isChange);
+
+    await page.getByRole('button', { name: 'Berry', exact: true }).click();
+    await expect(look).toHaveAttribute('data-colour', 'berry');
+    await pressEscape(page);
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(look).toHaveAttribute('data-colour', 'berry');
+
+    const answer = page.waitForResponse(function isAnswer(response): boolean {
+      return isChange(response.request());
+    });
+
+    letGo();
+    await (await answer).finished();
+    await expect(look).toHaveAttribute('data-colour', 'berry');
+
+    const tab = await page.context().newPage();
+
+    await tab.goto('/books');
+    await expect(tab.locator('html')).toHaveAttribute('data-colour', 'berry');
+    await expect(look).toHaveAttribute('data-colour', 'berry');
+  });
+
   test('the settings are walked through with the keyboard alone', async function run({ page }): Promise<void> {
-    await page.goto('/?settings=look');
+    await page.goto('/books?settings=look');
     await expect(page.getByRole('dialog')).toBeVisible();
     await page.getByRole('combobox', { name: 'Language' }).focus();
 
@@ -191,18 +219,16 @@ test.describe('of an author who is signed in', function signedIn(): void {
   });
 
   test('from a book the settings lead to the profile and out of the account with the keyboard alone', async function run({ page, viewport }): Promise<void> {
-    const opener = page.getByRole('button', { name: 'Settings' });
     const profile = page.getByRole('dialog', { name: 'Profile' });
 
-    await page.getByLabel('Name of a new book').fill('Winter Post');
-    await page.keyboard.press('Enter');
-    await page.getByRole('link', { name: 'Winter Post' }).click();
-    await expect(page.getByRole('heading', { name: 'Winter Post' })).toBeVisible();
+    await addBook(page, 'Winter Post');
 
     const book: string = new URL(page.url()).pathname;
+    const tree = await openTree(page);
 
-    await expect(opener).toBeEnabled();
-    await opener.focus();
+    await tree.getByRole('button', { name: 'Profile and settings' }).focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('menuitem', { name: 'Settings' })).toBeFocused();
     await page.keyboard.press('Enter');
     await expect(page).toHaveURL(`${book}?settings=look`);
 
@@ -226,8 +252,44 @@ test.describe('of an author who is signed in', function signedIn(): void {
     await expect(page.getByRole('link', { name: 'Sign in' })).toBeVisible();
   });
 
+  test('the menu of the author changes the theme and signs out', async function run({ page, colorScheme }): Promise<void> {
+    const theme: string = colorScheme === 'dark' ? 'Light' : 'Dark';
+    const choice = page.getByRole('menuitemradio', { name: theme });
+
+    await page.getByRole('button', { name: 'Profile and settings' }).click();
+    await page.getByRole('menuitem', { name: 'Theme' }).click();
+    await expect(choice).toBeVisible();
+    await expectSoundScreen(page);
+    await untilSaved(page, function choose(): Promise<void> {
+      return choice.click();
+    });
+    await expect(page.locator('html')).toHaveAttribute('data-theme', theme.toLowerCase());
+
+    // On a phone the themes lie over the menu they came from.
+    await page.keyboard.press('Escape');
+    await page.getByRole('menuitem', { name: 'Sign out' }).click();
+    await expect(page.getByRole('link', { name: 'Sign in' })).toBeVisible();
+  });
+
+  test('signing out that did not work is said', async function run({ page }): Promise<void> {
+    const notice = page.getByRole('region', { name: 'Notices' }).getByText('Signing out did not work');
+
+    await page.route('**/*', function fail(route): Promise<void> {
+      return isChange(route.request()) ? route.abort() : route.continue();
+    });
+    await page.getByRole('button', { name: 'Profile and settings' }).click();
+    await page.getByRole('menuitem', { name: 'Sign out' }).click();
+    await expect(notice).toBeVisible();
+    await expect(page).toHaveURL('/books');
+
+    await page.goto('/books?settings=profile');
+    await page.getByRole('dialog', { name: 'Profile' }).getByRole('button', { name: 'Sign out' }).click();
+    await expect(notice).toBeVisible();
+    await expect(page.getByRole('dialog', { name: 'Profile' })).toBeVisible();
+  });
+
   test('what shows no words says its name under the pointer and with the focus', async function run({ page }): Promise<void> {
-    await page.goto('/?settings=look');
+    await page.goto('/books?settings=look');
     await page.getByRole('button', { name: 'Close' }).hover();
     await expect(page.getByText('Close', { exact: true })).toBeVisible();
 
@@ -241,7 +303,7 @@ test.describe('of an author who is signed in', function signedIn(): void {
     const theme = page.getByRole('group', { name: 'Theme' });
     const hint = page.getByText('Light', { exact: true }).filter({ visible: true });
 
-    await page.goto('/?settings=look');
+    await page.goto('/books?settings=look');
     await expect(page.getByRole('dialog', { name: 'Look' })).toBeVisible();
     await page.getByRole('combobox', { name: 'Language' }).focus();
     await page.keyboard.press('Tab');
@@ -262,7 +324,7 @@ test.describe('of an author who is signed in', function signedIn(): void {
   for (const viewport of LOW_WINDOWS) {
     test(`the settings fit a window of ${viewport.width} by ${viewport.height}`, async function run({ page }): Promise<void> {
       await page.setViewportSize(viewport);
-      await page.goto('/?settings=look');
+      await page.goto('/books?settings=look');
 
       const title = viewport.width < 640 ? page.getByRole('combobox', { name: 'Settings' }) : page.getByRole('heading', { name: 'Look' });
       const sample = page.getByText('The lamp goes out');
