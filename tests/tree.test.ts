@@ -3,7 +3,7 @@ import type { Page } from '@playwright/test';
 import { addBook, isPhone, listSections, openShelf, openTree } from './books.ts';
 import { untilSaved } from './choices.ts';
 import { holdBack } from './hold-back.ts';
-import { expectSoundScreen } from './screen.ts';
+import { expectSoundScreen, untilAtRest } from './screen.ts';
 import { inventAddress, signIn } from './sign-in.ts';
 
 test.use({ locale: 'en-GB' });
@@ -125,6 +125,9 @@ test('a book that is still on its way has its place already', async function run
 });
 
 async function pull(page: Page, by: number): Promise<void> {
+  // An edge that is still on its way to a new width would be missed.
+  await untilAtRest(page);
+
   const box = await page.getByRole('separator', { name: 'Width of the column' }).boundingBox();
 
   if (box === null)

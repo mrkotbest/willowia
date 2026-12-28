@@ -299,7 +299,7 @@ The refused page is where the sign-in service sends a person who was not invited
 
 ### Privacy
 
-A visitor's page, in the same top bar and footer but without the sky: a reading column with the page padding of the visitor's pages (20 px at the sides, 32 px from 640 px). The heading (Page heading step), a lead in the Lead step in `muted-foreground`, and parts, each with a heading in the Lead step and a paragraph of the Base step with a line of 1.625, aligned left, in lines at most 640 px wide. Gaps of 32 px. The parts are: who sees a book, how to delete everything, what is kept, signing in, cookies. The page says what is kept, by whom, and how to have it deleted; a change to what is kept or who receives it changes the page too. Its words are in ticket #33.
+A visitor's page, in the same top bar and footer but without the sky: a reading column with the page padding of the visitor's pages (20 px at the sides, 32 px from 640 px). The heading (Page heading step), a lead in the Lead step in `muted-foreground`, and numbered parts, each with a heading in the Lead step and, 8 px apart, a paragraph, a list with points, or both, of the Base step with a line of 1.625, aligned left, in lines at most 640 px wide. Gaps of 32 px. A link inside a text is underlined all the time, because its colour alone does not tell it from the words around it. The page is a legal text in the order of Article 13 of the GDPR: controller, data processed, purposes and legal bases, Google user data, recipients, transfer to the USA, retention periods, cookies, rights, the right to object, changes. A change to what is kept or who receives it changes the page too, together with the date it is in force from.
 
 ### Shelf
 
