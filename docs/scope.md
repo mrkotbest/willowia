@@ -19,6 +19,7 @@ Moving existing material in from Word is the assistant's work, not an import fea
 
 ## Later
 
+- Boards as a full construction kit: shapes and notes of their own, groups, frames, more kinds of lines and layouts
 - Who knows which secret, and when the reader learns it
 - Shared access to a book
 - Chapters written in Willowia

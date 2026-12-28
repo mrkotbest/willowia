@@ -27,7 +27,7 @@ Work and browser tests sign in through a small stand-in for WorkOS that runs on 
 
 The documentation of WorkOS does not say what a person without an invitation sees, so it was tried in staging on 2026-12-27:
 
-- **By email**, a person who was not invited sees the same page as everyone else, "you will get a code if you have an account", and no code arrives. The page is not ours to change, so our start page says beforehand that signing in is by invitation only.
+- **By email**, a person who was not invited sees the same page as everyone else, "you will get a code if you have an account", and no code arrives. The page is not ours to change. Our start page said beforehand that signing in is by invitation only; the maintainer had that line removed, because it stood in the way of everyone who is invited, and the invitation itself says it.
 - **By Google**, a person who was not invited has not been tried. If WorkOS sends them back to us, our own page names the invitation. The stand-in always does that, by email as well, so the test of a refusal shows our page and not what WorkOS does.
 - **An invited person** who came in by email first and then chose Google was asked for a code once, and reached the same books. After that Google alone is enough.
 - The letter with the invitation came in English and in the name of the WorkOS team, while the pages and the letter with the code were in Russian.

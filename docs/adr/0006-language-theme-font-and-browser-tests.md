@@ -1,8 +1,10 @@
 # Language and theme in cookies, our own font, browser tests
 
-Until the author chooses, the language follows the browser and the theme follows the system; a browser with neither Russian nor English gets English. A choice is kept in a cookie, so the server sends the right language and theme at once, without a flash of the wrong one. The server sets the cookie, because Safari forgets one set by a script after a week. "As in the browser" and "As in the system" remove it again.
+Until the author chooses, the language follows the browser and the theme is dark; a browser with neither Russian nor English gets English. A choice is kept in a cookie, so the server sends the right language and theme at once, without a flash of the wrong one. The server sets the cookie, because Safari forgets one set by a script after a week. "As in the browser" removes the language again, while "As in the system" is a choice of its own and is kept like the other two.
 
-The theme holds for one browser. The language is also kept with the author's account: signing in brings it to another browser and replaces what was chosen there before. Only the very first sign-in takes the browser's choice along, and signing out removes it from the browser. The account remembers the language of the last browser as well, because an assistant has none, and a book it adds needs names for its sections. Another browser that is already signed in keeps its own cookie until the next sign-in; the sections of a book added on the site are always named in the language shown there.
+The theme was to follow the system at first. The maintainer and the author chose the dark one for the first visit, because the look was made for it, and the light one is a click away on the first page.
+
+The theme holds for one browser, and so do the colour, the typeface and the size of the text, since a phone and a large screen ask for different ones. The language is also kept with the author's account: signing in brings it to another browser and replaces what was chosen there before. Only the very first sign-in takes the browser's choice along, and signing out removes it from the browser. The account remembers the language of the last browser as well, because an assistant has none, and a book it adds needs names for its sections. Another browser that is already signed in keeps its own cookie until the next sign-in; the sections of a book added on the site are always named in the language shown there.
 
 Rejected:
 
@@ -10,6 +12,8 @@ Rejected:
 - **Two buttons without an automatic choice**: smaller, but there would be no way back to following the browser.
 - **A translation library**: the texts are typed objects, one file per feature and language. The compiler and a test already refuse a missing text.
 
-The font Literata is downloaded by Next.js during the build and served from our own address, so a visitor's browser never contacts Google. A build therefore needs Google Fonts to be reachable.
+The interface is set in Golos Text. The author's texts are too, unless she chooses Onest or Source Serif 4 for them. All three have Cyrillic, and the browser loads the other two only when they are shown: once chosen, or in the list that offers them. Next.js downloads them during the build and serves them from our own address, so a visitor's browser never contacts Google. A build therefore needs Google Fonts to be reachable.
+
+Rejected: Literata for everything, the first plan. It suits a page of a book, but the author chose the look of a workshop, where small words on buttons and boards have to be read at a glance.
 
 The browser tests use `@playwright/test`, with `@axe-core/playwright` for accessibility. They run in Chromium and in WebKit, the engine of Safari, on every size and theme the project promises. Vitest's browser mode was rejected, because it tests components rather than pages of a running site. WebKit is close to an iPhone but not the same: gestures still have to be tried on a real one.
