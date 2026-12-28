@@ -1,17 +1,13 @@
 import { cookies, headers } from 'next/headers';
+import { AUTOMATIC, FIRST_VISIT, isChoice } from './choices.ts';
+import type { Choices, Setting } from './choices.ts';
 import { isLanguage, preferredLanguage } from './language.ts';
 import type { Language } from './language.ts';
-import { isTheme } from './theme.ts';
-import type { Theme } from './theme.ts';
+
+type Cookies = Awaited<ReturnType<typeof cookies>>;
 
 // The longest a browser keeps a cookie.
 const LIFETIME: number = 400 * 24 * 60 * 60;
-
-export const LANGUAGE_COOKIE: string = 'language';
-export const THEME_COOKIE: string = 'theme';
-
-// Stands for no choice of the author's own: the browser or the system decides.
-export const AUTOMATIC: string = 'automatic';
 
 export async function readLanguage(): Promise<Language> {
   const chosen: Language | undefined = await readChosenLanguage();
@@ -28,26 +24,38 @@ export async function readTexts<Texts>(catalogues: Record<Language, Texts>): Pro
 }
 
 export async function readChosenLanguage(): Promise<Language | undefined> {
-  const value: string | undefined = (await cookies()).get(LANGUAGE_COOKIE)?.value;
+  const { language } = await readChoices();
 
-  return isLanguage(value) ? value : undefined;
+  return isLanguage(language) ? language : undefined;
 }
 
-export async function readChosenTheme(): Promise<Theme | undefined> {
-  const value: string | undefined = (await cookies()).get(THEME_COOKIE)?.value;
+export async function readChoices(): Promise<Choices> {
+  const store = await cookies();
 
-  return isTheme(value) ? value : undefined;
+  return {
+    language: readChoice(store, 'language'),
+    theme: readChoice(store, 'theme'),
+    colour: readChoice(store, 'colour'),
+    typeface: readChoice(store, 'typeface'),
+    size: readChoice(store, 'size'),
+  };
 }
 
 // Safari forgets a cookie set by a script after a week, so the server sets it.
-export async function remember(name: string, value: string | undefined): Promise<void> {
+export async function remember<Name extends Setting>(name: Name, value: Choices[Name]): Promise<void> {
   const store = await cookies();
 
-  if (value === undefined) {
+  if (value === AUTOMATIC) {
     store.delete(name);
 
     return;
   }
 
   store.set(name, value, { maxAge: LIFETIME, httpOnly: true, sameSite: 'lax' });
+}
+
+function readChoice<Name extends Setting>(store: Cookies, name: Name): Choices[Name] {
+  const value: string | undefined = store.get(name)?.value;
+
+  return isChoice(name, value) ? value : FIRST_VISIT[name];
 }

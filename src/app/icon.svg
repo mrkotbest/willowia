@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-3 -4 38 41">
+  <rect x="-3" y="-2.5" width="38" height="38" rx="9" fill="#1b6549"/>
+  <g fill="#fff">
+    <path d="M4 7Q11.82 14.91 11 26Q3.18 18.09 4 7Z"/>
+    <path d="M16 9Q17.91 18.8 11 26Q9.09 16.2 16 9Z" opacity="0.62"/>
+    <path d="M16 9Q22.91 16.2 21 26Q14.09 18.8 16 9Z"/>
+    <path d="M28 7Q28.82 18.09 21 26Q20.18 14.91 28 7Z" opacity="0.62"/>
+  </g>
+</svg>

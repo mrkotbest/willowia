@@ -4,11 +4,12 @@ import { getDatabase } from '../../../database/database.ts';
 import { log } from '../../../log.ts';
 import { readBook } from '../../../operations/books.ts';
 import { MissingBook } from '../../../operations/missing-book.ts';
+import { buttonLook } from '../../../parts/button-look.ts';
 import { readTexts } from '../../../settings/settings.ts';
 import { readAuthor } from '../../../sign-in/author.ts';
 import { books as english } from '../../../texts/en/books.ts';
 import { books as russian } from '../../../texts/ru/books.ts';
-import { Settings } from '../../settings.tsx';
+import { AuthorPage } from '../../author-page.tsx';
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const texts = await readTexts({ en: english, ru: russian });
@@ -20,18 +21,15 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   const book = await open(author, (await params).id);
 
   return (
-    <>
-      <main>
-        <h1>{book.name}</h1>
-        <ul>
-          {book.sections.map(function draw({ id, name }) {
-            return <li key={id}>{name}</li>;
-          })}
-        </ul>
-        <p><Link href="/">{texts.heading}</Link></p>
-      </main>
-      <Settings />
-    </>
+    <AuthorPage>
+      <h1 className="text-3xl">{book.name}</h1>
+      <ul className="flex flex-col gap-1">
+        {book.sections.map(function draw({ id, name }) {
+          return <li key={id}>{name}</li>;
+        })}
+      </ul>
+      <Link href="/" className={buttonLook({ kind: 'outline', className: 'self-start' })}>{texts.heading}</Link>
+    </AuthorPage>
   );
 }
 

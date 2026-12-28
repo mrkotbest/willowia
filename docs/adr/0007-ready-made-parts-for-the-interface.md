@@ -3,7 +3,7 @@
 The site is built with the parts of the mockup the author approved:
 
 - **Tailwind CSS 4** for styles, with the colours of `docs/design.md` as its variables. Next.js takes it in through `@tailwindcss/turbopack`.
-- **shadcn/ui on Base UI** (`@base-ui/react`) for dialogs, menus, lists and fields. Its components are copied into the repository, where they are ours to change. It brings `class-variance-authority`, `cn`, `cmdk` and `tw-animate-css` along.
+- **shadcn/ui on Base UI** (`@base-ui/react`) for dialogs, menus, lists and fields. Its components are copied into the repository, where they are ours to change. It brings `class-variance-authority`, `cn` and `cmdk` along; `tw-animate-css` stays out, because a transition between the states Base UI marks does the same without a package.
 - **`lucide-react`** for icons, free to use under the ISC licence. `docs/design.md` names each icon that is used.
 - **React Flow** (`@xyflow/react`) for boards.
 - **Tiptap** (`@tiptap/core`, `pm`, `react`, `starter-kit`, `extension-mention`, `suggestion`) with `@tiptap/markdown` for writing, and `@floating-ui/dom` to place the list of cards after `@`.

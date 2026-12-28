@@ -7,7 +7,8 @@ import { getDatabase } from '../database/database.ts';
 import { log } from '../log.ts';
 import { addBook } from '../operations/books.ts';
 import { UnusableName } from '../operations/unusable-name.ts';
-import { LANGUAGE_COOKIE, readLanguage, remember } from '../settings/settings.ts';
+import { AUTOMATIC } from '../settings/choices.ts';
+import { readLanguage, remember } from '../settings/settings.ts';
 import { readAuthor } from '../sign-in/author.ts';
 
 export async function add(form: FormData): Promise<void> {
@@ -34,6 +35,6 @@ export async function add(form: FormData): Promise<void> {
 
 export async function leave(): Promise<void> {
   // The next person to sign in here has a language of their own.
-  await remember(LANGUAGE_COOKIE, undefined);
+  await remember('language', AUTOMATIC);
   await signOut();
 }

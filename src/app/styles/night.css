@@ -1,0 +1,41 @@
+.sky {
+  --sky-top: light-dark(color-mix(in oklab, var(--primary) 13%, var(--background)), color-mix(in oklab, var(--sidebar) 82%, black));
+  --sky-low: color-mix(in oklab, var(--glow) 38%, var(--background));
+  --moon: light-dark(color-mix(in oklab, #f4dd92 62%, var(--background)), #f1dfa0);
+  --twig: light-dark(var(--primary), color-mix(in oklab, var(--primary) 82%, var(--background)));
+
+  background: linear-gradient(180deg, var(--sky-top), var(--sky-low) 62%, var(--background));
+}
+
+.moon {
+  background: var(--moon);
+  box-shadow: 0 0 120px 24px color-mix(in oklab, var(--moon) 45%, transparent);
+}
+
+.thread {
+  stroke-dasharray: 1;
+  animation: draw 0.7s ease-out both;
+}
+
+.caption {
+  animation: appear 0.35s 0.3s ease-out both;
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .thread,
+  .caption {
+    animation: none;
+  }
+}

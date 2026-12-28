@@ -4,8 +4,7 @@ import type { Page } from '@playwright/test';
 
 // What every screen owes the author whatever it shows: it is accessible, and nothing sticks out sideways.
 export async function expectSoundScreen(page: Page): Promise<void> {
-  // Contrast is not checked on what is disabled, and lists are until the page has its scripts.
-  await expect(page.locator('select:disabled')).toHaveCount(0);
+  await untilAtRest(page);
 
   const report = await new AxeBuilder({ page }).analyze();
   const overflow: number = await page.evaluate(function measure(): number {
@@ -14,4 +13,14 @@ export async function expectSoundScreen(page: Page): Promise<void> {
 
   expect(report.violations).toEqual([]);
   expect(overflow).toBe(0);
+}
+
+// Until a page has its scripts its controls are disabled, and what fades in has neither its own colours nor its size.
+export async function untilAtRest(page: Page): Promise<void> {
+  await expect(page.locator('button:disabled, fieldset:disabled, [data-starting-style]')).toHaveCount(0);
+  await page.waitForFunction(function isAtRest(): boolean {
+    return document.getAnimations().every(function isOver(animation: Animation): boolean {
+      return animation.playState === 'finished';
+    });
+  });
 }

@@ -1,5 +1,5 @@
 export const refusal = {
-  heading: 'You are not signed in',
-  explanation: 'Willowia is open by invitation only. Use the address your invitation was sent to. If you did, try once more.',
-  again: 'Try again',
+  heading: 'This account has no invitation',
+  lead: 'Willowia opens by invitation. Try the address the invitation came to.',
+  another: 'Another account',
 };

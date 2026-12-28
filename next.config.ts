@@ -5,6 +5,7 @@ const config: NextConfig = {
   agentRules: false,
   // By default the title is sent after the page, and a page that changes is then without one for a moment.
   htmlLimitedBots: /.*/,
+  turbopack: { rules: { '*.css': { loaders: ['@tailwindcss/turbopack'] } } },
   experimental: { agentUpgrade: false },
 };
 

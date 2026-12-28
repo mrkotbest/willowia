@@ -1,5 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
-import type { Project } from '@playwright/test';
+import type { PlaywrightTestOptions, Project } from '@playwright/test';
+
+type StorageState = PlaywrightTestOptions['storageState'];
 
 const BROWSERS = [
   { name: 'chromium', device: devices['Desktop Chrome'], phone: devices['Pixel 7'] },
@@ -40,11 +42,26 @@ function listProjects(): Project[] {
 
         projects.push({
           name: `${browser.name} ${viewport.width} ${colorScheme}`,
-          use: { ...device, viewport, colorScheme, baseURL: process.env.SITE_URL, trace: 'retain-on-failure' },
+          use: {
+            ...device,
+            viewport,
+            colorScheme,
+            storageState: rememberTheme(colorScheme),
+            reducedMotion: 'reduce',
+            baseURL: process.env.SITE_URL,
+            trace: 'retain-on-failure',
+          },
         });
       }
     }
   }
 
   return projects;
+}
+
+// A first visit is dark whatever the system says, so a light run has to have chosen the light theme.
+function rememberTheme(theme: string): StorageState {
+  const cookie = { name: 'theme', value: theme, domain: 'localhost', path: '/', expires: -1, httpOnly: true, secure: false, sameSite: 'Lax' as const };
+
+  return { cookies: [cookie], origins: [] };
 }

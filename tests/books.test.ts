@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
+import { chooseInList } from './choices.ts';
 import { expectSoundScreen } from './screen.ts';
 import { inventAddress, signIn } from './sign-in.ts';
 
@@ -22,6 +23,8 @@ test.describe('in an English browser', function english(): void {
     await add(page, 'The Glass Harbour');
     await expectSoundScreen(page);
 
+    await page.goto('/?settings=profile');
+    await expect(page.getByText(address)).toBeVisible();
     await page.getByRole('button', { name: 'Sign out' }).click();
     await expect(page.getByRole('link', { name: 'Sign in' })).toBeVisible();
     await expect(page.getByText('The Glass Harbour')).toHaveCount(0);
@@ -49,7 +52,7 @@ test.describe('in an English browser', function english(): void {
 
   test('a double click adds one book', async function run({ page }): Promise<void> {
     await signIn(page, inventAddress());
-    await expect(page.getByLabel('Language')).toBeEnabled();
+    await expect(page.getByRole('button', { name: 'Settings' })).toBeEnabled();
     await page.getByLabel('Name of a new book').fill('Winter Post');
     await page.getByRole('button', { name: 'Add' }).dblclick();
     await expect(page.getByRole('link', { name: 'Winter Post' })).toBeVisible();
@@ -63,11 +66,13 @@ test.describe('in an English browser', function english(): void {
     await page.getByLabel('Email').fill('stranger@example.test');
     await page.getByRole('button', { name: 'Continue' }).click();
 
-    await expect(page.getByRole('heading', { name: 'You are not signed in' })).toBeVisible();
-    await expect(page.getByText('by invitation only')).toBeVisible();
+    await expect(page).toHaveURL('/refused');
+    await expect(page.getByRole('heading', { name: 'This account has no invitation' })).toBeVisible();
+    await expect(page.getByText('Willowia opens by invitation.')).toBeVisible();
     await expectSoundScreen(page);
 
-    await page.goto('/');
+    await page.getByRole('link', { name: 'Another account' }).click();
+    await expect(page).toHaveURL('/');
     await expect(page.getByRole('link', { name: 'Sign in' })).toBeVisible();
   });
 
@@ -94,20 +99,25 @@ test.describe('in an English browser', function english(): void {
     }
 
     expect(screens[0]).toBe(screens[1]);
+    await expectSoundScreen(page);
+    await page.getByRole('link', { name: 'To the books' }).click();
+    await expect(page.getByText('No books yet.')).toBeVisible();
   });
 
   test('a chosen language follows the author into another browser and leaves with them', async function run({ page, context }): Promise<void> {
     const address: string = inventAddress();
 
     await signIn(page, address);
-    await page.getByLabel('Language').selectOption('Русский');
-    await expect(page.getByRole('heading', { name: 'Мои книги' })).toBeVisible();
+    await page.goto('/?settings=look');
+    await chooseInList(page, 'Language', 'Русский');
+    await expect(page.getByRole('dialog', { name: 'Вид' })).toBeVisible();
 
     // Without its cookies the browser is another one.
     await context.clearCookies();
     await signIn(page, address);
     await expect(page.getByRole('heading', { name: 'Мои книги' })).toBeVisible();
 
+    await page.goto('/?settings=profile');
     await page.getByRole('button', { name: 'Выйти' }).click();
     await expect(page.getByRole('link', { name: 'Sign in' })).toBeVisible();
   });
