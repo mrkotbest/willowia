@@ -13,9 +13,9 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  checks:
+  code:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -40,15 +40,45 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
-      - run: npx playwright install --with-deps chromium webkit
-      - run: npm run test:browser
+
+  # Each screen has a computer of its own, because together they take longer than anyone waits for.
+  browser:
+    name: ${{ matrix.browser }} ${{ matrix.width }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+        width: [374, 1180, 2560]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: package.json
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: npm run test:browser -- --project="${{ matrix.browser }} ${{ matrix.width }} *"
       # What the page showed cannot be told from the message alone when a test fails only here.
       - name: Keep the recording of a failed browser test
-        if: failure()
+        if: failure() || cancelled()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: browser-tests
+          name: browser-tests-${{ matrix.browser }}-${{ matrix.width }}
           path: .playwright/results/
           include-hidden-files: true
           if-no-files-found: ignore
           retention-days: 7
+
+  # The rules of the main branch ask for this one name. A job that is skipped would count as passed there.
+  checks:
+    needs: [code, browser]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - if: needs.code.result != 'success' || needs.browser.result != 'success'
+        run: exit 1
