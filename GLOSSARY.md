@@ -12,20 +12,32 @@ _Avoid_: User, writer, account
 One novel and all the material gathered around it, without the text of its chapters.
 _Avoid_: Project, story, history
 
+**Shelf**:
+The page with all books of an author. The one she was in last lies in its **showcase**.
+_Avoid_: Library, dashboard
+
 **Manuscript**:
 The text of the chapters, kept by the author outside Willowia.
 _Avoid_: Book, document
 
 **Section**:
-A named group of cards in a book. All sections of a book stand on one level. A new book starts with Characters, Plot, World, Terms and Notes; the author renames, removes and adds sections freely, except that Plot always stays. A section has a **starting set** of fields and text headings, which the author can change.
+A named group of cards in a book. A new book starts with Characters, Plot, Terms and Notes; the author renames, removes and adds sections freely, except that Plot always stays. A section has a **starting set** of fields and text headings, which the author can change.
 _Avoid_: Category, module, folder
+
+**Subsection**:
+A section that stands inside another. It is a section in every respect, with cards and a starting set of its own, but holds no further ones.
+_Avoid_: Subcategory, group
+
+**Look**:
+How a section shows its cards: as portraits, or as slips of words.
+_Avoid_: View, layout
 
 **Card**:
 One thing the author keeps track of: a character, an event, a place, a note. Every card belongs to one section.
 _Avoid_: Entry, item, page
 
 **Field**:
-A short named fact on a card, such as age or profession. A new card gets the starting set of its section; from then on its fields are its own, and any or all can be removed.
+A short named fact on a card, such as age or occupation. A new card gets the starting set of its section; from then on its fields are its own, and any or all can be removed.
 _Avoid_: Attribute, property
 
 **Text**:
@@ -55,6 +67,14 @@ _Avoid_: Link, reference
 **Board**:
 A surface on which cards are laid out with their links visible. A new book has one for its characters, and the author can make boards that mix cards from any sections.
 _Avoid_: Graph, canvas, map
+
+**Ground**:
+What lies behind the cards of a board: nothing, the cover of the book, or a picture of its own.
+_Avoid_: Backdrop
+
+**Change**:
+One step in the history of a book: what was there, what came instead, and who did it. The author can put back one change and keep everything done after it.
+_Avoid_: Version, revision, entry
 
 **Trash**:
 Where deleted material stays recoverable for 30 days.
