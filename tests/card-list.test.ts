@@ -235,17 +235,14 @@ test('cards are found by their name and their summary, and none is moved while s
 
   const section: string = page.url();
   // The same keys take the browser back, so the page has to be the one to take them.
-  const prevented = page.evaluate(function wait(): Promise<boolean> {
-    return new Promise<boolean>(function listen(resolve): void {
-      addEventListener('keydown', function note(event: KeyboardEvent): void {
-        if (event.key === 'ArrowLeft')
-          resolve(event.defaultPrevented);
-      });
+  await page.evaluate(function listen(): void {
+    addEventListener('keydown', function note(event: KeyboardEvent): void {
+      if (event.key === 'ArrowLeft')
+        document.documentElement.dataset.taken = String(event.defaultPrevented);
     });
   });
-
   await page.keyboard.press('Alt+ArrowLeft');
-  expect(await prevented).toBe(true);
+  await expect(page.locator('html')).toHaveAttribute('data-taken', 'true');
   await page.keyboard.press('Alt+ArrowRight');
   await expect(page).toHaveURL(section);
   await search.fill('');

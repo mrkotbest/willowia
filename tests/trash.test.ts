@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import type { Locator, Page, Request } from '@playwright/test';
+import type { Locator, Page, Request, Response } from '@playwright/test';
 import { connect } from '../src/database/database.ts';
 import { ageRemoved } from '../tools/book-tools.ts';
 import { addBook, chooseInActions, enterAddress, findRow, findShowcase, isPhone, listSections, openShelf, openTree } from './books.ts';
@@ -448,15 +448,25 @@ test('another window shows that a card is gone and that it is back, and what was
   const release = await holdBack(other, function isSaving(request: Request): boolean {
     return request.method() === 'POST';
   });
+  const deleted = page.waitForResponse(function isAnswer(response: Response): boolean {
+    return response.request().method() === 'POST';
+  });
 
   await findSummary(other).fill(SUMMARY);
   await page.bringToFront();
-  await untilHeld(page, 'Anna', chooseInActions(page, 'Anna', 'Delete'));
+  await chooseInActions(page, 'Anna', 'Delete');
+  await deleted;
   release();
   await other.bringToFront();
   await expect(other.getByRole('heading', { level: 1, name: 'There is nothing here' })).toBeVisible();
   await page.bringToFront();
-  await undo(page, 'Anna');
+
+  // The trash, unlike the notice, waits for as long as two windows need.
+  const trash = await openTrash(page);
+
+  await takeBack(trash, 'Anna');
+  await expect(trash.getByText('The trash is empty')).toBeVisible();
+  await closeTrash(page, trash);
   await expect(findCard(page, 'Characters', 'Anna')).toContainText(SUMMARY);
   await other.bringToFront();
   await expect(findSummary(other)).toHaveValue(SUMMARY);
