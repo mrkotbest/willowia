@@ -8,14 +8,20 @@ import { MissingBook } from './missing-book.ts';
 
 type Found = Omit<OpenBook, 'sections'>;
 
+// A book in the trash answers like one that is not there.
 export async function requireBook(database: Database, author: string, id: unknown): Promise<Found> {
-  return found(await select(database, author, id).executeTakeFirst());
+  return found(await select(database, author, id).where('removed_at', 'is', null).executeTakeFirst());
 }
 
 // Whatever writes what a book holds, its sections, cards or texts, takes the book first, so that two such writes follow each other
 // and none is lost or leaves two things in one place.
 export async function lockBook(transaction: Transaction<Tables>, author: string, id: unknown): Promise<Found> {
-  return found(await select(transaction, author, id).forUpdate().executeTakeFirst());
+  return found(await select(transaction, author, id).where('removed_at', 'is', null).forUpdate().executeTakeFirst());
+}
+
+// The same for one that may lie in the trash, with the time since when it does.
+export async function lockAnyBook(transaction: Transaction<Tables>, author: string, id: unknown): Promise<Found & { removed: Date | null }> {
+  return found(await select(transaction, author, id).select('removed_at as removed').forUpdate().executeTakeFirst());
 }
 
 function select(database: Database, author: string, id: unknown) {
@@ -29,7 +35,7 @@ function select(database: Database, author: string, id: unknown) {
     .where('author', '=', author);
 }
 
-function found(book: Found | undefined): Found {
+function found<Book extends Found>(book: Book | undefined): Book {
   if (book === undefined)
     throw new MissingBook();
 

@@ -9,6 +9,7 @@ import type { Database } from '../../database/database.ts';
 import * as books from '../../operations/books.ts';
 import * as cards from '../../operations/cards.ts';
 import * as sections from '../../operations/sections.ts';
+import * as trash from '../../operations/trash.ts';
 import type { Language } from '../../settings/language.ts';
 import { readLanguage } from '../../settings/settings.ts';
 import { requireAuthor } from '../../sign-in/author.ts';
@@ -80,6 +81,51 @@ export async function moveCard(book: string, card: string, neighbour: string, si
   await write(function move(database, author: string): Promise<void> {
     return cards.moveCard(database, author, book, card, neighbour, side);
   });
+}
+
+export async function removeBook(book: string): Promise<void> {
+  await remove(function apply(database, author: string): Promise<void> {
+    return trash.removeBook(database, author, book);
+  });
+}
+
+export async function removeSection(book: string, section: string): Promise<void> {
+  await remove(function apply(database, author: string): Promise<void> {
+    return trash.removeSection(database, author, book, section);
+  });
+}
+
+export async function removeCard(book: string, card: string): Promise<void> {
+  await remove(function apply(database, author: string): Promise<void> {
+    return trash.removeCard(database, author, book, card);
+  });
+}
+
+export async function restoreBook(book: string): Promise<undefined> {
+  await write(function apply(database, author: string): Promise<void> {
+    return trash.restoreBook(database, author, book);
+  });
+}
+
+export async function restoreSection(book: string, section: string): Promise<undefined> {
+  await write(function apply(database, author: string): Promise<void> {
+    return trash.restoreSection(database, author, book, section);
+  });
+}
+
+// Gives the name of the section that came back with the card, if it lay in the trash too.
+export async function restoreCard(book: string, card: string): Promise<string | undefined> {
+  const { section } = await write(function apply(database, author: string) {
+    return trash.restoreCard(database, author, book, card);
+  });
+
+  return section;
+}
+
+// The open page may show what is deleted, and brought along with the answer it would say that nothing is there.
+// So it is left first, and read again after that.
+async function remove(work: (database: Database, author: string) => Promise<void>): Promise<void> {
+  await work(getDatabase(), await requireAuthor());
 }
 
 // The answer brings the open page along as it is now, and whatever else the browser has kept is out of date.

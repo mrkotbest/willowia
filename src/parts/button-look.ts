@@ -9,6 +9,8 @@ export const buttonLook = cva(BASE, {
       main: 'border-transparent bg-primary text-primary-foreground hover:bg-primary/80',
       outline: 'border-border bg-background hover:bg-muted dark:border-input dark:bg-input/30 dark:hover:bg-input/50',
       quiet: 'border-transparent hover:bg-muted aria-expanded:bg-muted dark:hover:bg-muted/50',
+      secondary: 'border-transparent bg-muted hover:bg-[color-mix(in_oklch,var(--color-muted),var(--color-foreground)_5%)]',
+      destructive: 'border-transparent bg-destructive/10 text-destructive hover:bg-destructive/20 dark:hover:bg-destructive/15',
     },
     size: {
       usual: 'h-8 gap-1.5 rounded-lg px-2.5 text-sm has-[>svg:first-child]:pl-2 pointer-coarse:h-10 [&_svg]:size-4',

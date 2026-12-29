@@ -15,7 +15,13 @@ const REACHED: string = 'a, button, input:not([type="hidden"]), [role="combobox"
 // around a small button, are blended with the ground where the line is one pixel wide.
 const ENOUGH: number = 0.5;
 
-test.use({ locale: 'en-GB' });
+test.use({
+  locale: 'en-GB',
+  // The line is one pixel wide, and WebKit blends more of it away at the corners, so there it is measured on a dense screen.
+  deviceScaleFactor: async function choose({ browserName }, give): Promise<void> {
+    await give(browserName === 'webkit' ? 2 : 1);
+  },
+});
 
 test.skip(function isOtherWidth({ viewport }): boolean {
   return viewport?.width !== 1180;

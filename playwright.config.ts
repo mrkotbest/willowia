@@ -3,9 +3,11 @@ import type { PlaywrightTestOptions, Project } from '@playwright/test';
 
 type StorageState = PlaywrightTestOptions['storageState'];
 
+// Without a graphics card every frame costs as much as it has pixels, and a press waits for two frames.
+// So a computer has one pixel to a point in both browsers, while the phones keep their own density.
 const BROWSERS = [
   { name: 'chromium', device: devices['Desktop Chrome'], phone: devices['Pixel 7'] },
-  { name: 'webkit', device: devices['Desktop Safari'], phone: devices['iPhone 15'] },
+  { name: 'webkit', device: { ...devices['Desktop Safari'], deviceScaleFactor: 1 }, phone: devices['iPhone 15'] },
 ];
 
 const SIZES = [
@@ -14,7 +16,7 @@ const SIZES = [
   { phone: false, viewport: { width: 2560, height: 1440 } },
 ];
 
-// WebKit draws the largest screen without a graphics card, and a long scenario then takes two minutes and more.
+// WebKit draws the largest screen without a graphics card, and a long scenario then takes a minute and more.
 const TIMEOUT: number = 240_000;
 
 // How long something may take to show. A busy computer is late, and that says nothing about the site.

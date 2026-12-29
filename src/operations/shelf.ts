@@ -34,6 +34,7 @@ export async function listShelf(database: Database, author: string): Promise<She
     .select(['sections.id', 'sections.book', 'sections.name', 'sections.card_order as order', 'books.section_order as bookOrder'])
     .select(CARD_COUNT)
     .where('books.author', '=', author)
+    .where('sections.removed_at', 'is', null)
     .orderBy('sections.position')
     .orderBy('sections.id')
     .execute();
@@ -95,7 +96,7 @@ async function readCards(database: Database, sections: Counted[]): Promise<Place
         row_number() over (partition by cards.section order by cards.position, cards.id) as place
       from cards
       join sections on sections.id = cards.section
-      where cards.section = any(${sections.map(identify)}::uuid[])
+      where cards.section = any(${sections.map(identify)}::uuid[]) and cards.removed_at is null
     ) as listed
     where place <= ${FIRST} or card_order <> 'hand'
     order by section, place

@@ -235,17 +235,14 @@ test('cards are found by their name and their summary, and none is moved while s
 
   const section: string = page.url();
   // The same keys take the browser back, so the page has to be the one to take them.
-  const prevented = page.evaluate(function wait(): Promise<boolean> {
-    return new Promise<boolean>(function listen(resolve): void {
-      addEventListener('keydown', function note(event: KeyboardEvent): void {
-        if (event.key === 'ArrowLeft')
-          resolve(event.defaultPrevented);
-      });
+  await page.evaluate(function listen(): void {
+    addEventListener('keydown', function note(event: KeyboardEvent): void {
+      if (event.key === 'ArrowLeft')
+        document.documentElement.dataset.taken = String(event.defaultPrevented);
     });
   });
-
   await page.keyboard.press('Alt+ArrowLeft');
-  expect(await prevented).toBe(true);
+  await expect(page.locator('html')).toHaveAttribute('data-taken', 'true');
   await page.keyboard.press('Alt+ArrowRight');
   await expect(page).toHaveURL(section);
   await search.fill('');
@@ -564,6 +561,7 @@ test('the starting headings are set in the settings of the section, for the next
   const dialog = page.getByRole('dialog', { name: 'Characters' });
   const chips = dialog.getByRole('list', { name: 'Texts' }).getByRole('listitem');
   const add = dialog.getByRole('textbox', { name: 'Add', exact: true });
+  const notices = page.getByRole('region', { name: 'Notices' });
 
   await addCard(page, 'Anna');
   await clickCrumb(page, 'Characters');
@@ -586,8 +584,13 @@ test('the starting headings are set in the settings of the section, for the next
   // A heading that is there already is refused, whatever its case.
   await add.fill('goal');
   await add.press('Enter');
-  await expect(page.getByRole('region', { name: 'Notices' }).getByText('“goal” is already in the list')).toBeVisible();
+  await notices.getByText('“goal” is already in the list').hover();
   await expect(chips).toHaveText(['Appearance', 'Personality', 'Goal', 'Habits']);
+
+  // The settings stay open when a notice is answered, so the next one is said as well.
+  await add.fill('habits');
+  await notices.getByRole('button', { name: 'Close', includeHidden: true }).click();
+  await expect(notices.getByText('“habits” is already in the list')).toBeVisible();
 
   // A name that is typed is not lost when the settings close, by Escape or by Back.
   await add.fill('Voice');
@@ -610,7 +613,8 @@ test('the starting headings are set in the settings of the section, for the next
   await add.fill('QUIRK');
   await add.press('Escape');
   await expect(dialog).toHaveCount(0);
-  await expect(page.getByRole('region', { name: 'Notices' }).getByText('“QUIRK” is already in the list')).toHaveCount(0);
+  // Asked once: a notice can go by itself, and waiting for none would then succeed.
+  expect(await notices.getByText('“QUIRK” is already in the list').count()).toBe(0);
   await openSettings(page);
   await expect(chips).toHaveText(['Appearance', 'Personality', 'Goal', 'Habits', 'Voice', 'Quirk']);
   await page.keyboard.press('Escape');

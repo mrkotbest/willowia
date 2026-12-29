@@ -17,6 +17,7 @@ export const card: typeof english = {
   saving: 'Сохраняется…',
   saved: 'Сохранено',
   copy: 'Скопировать текстом',
+  more: 'Ещё',
   copied: 'Карточка скопирована текстом',
   notCopied: 'Браузер не дал скопировать карточку',
   texts: 'Тексты',

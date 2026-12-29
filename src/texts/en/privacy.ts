@@ -46,6 +46,7 @@ export const privacy = {
     heading: 'Retention periods',
     points: [
       'account, books and sign-in records: until the account is deleted, no later than one month after receipt of the request;',
+      'deleted books, sections, cards and texts: 30 days in the trash, then erased for good, as a rule within a day;',
       'backups of the database: 30 days after deletion;',
       'technical logs: up to one day with the Operator, thereafter under the [policy of Vercel](vercel).',
     ],

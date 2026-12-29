@@ -2,11 +2,13 @@ import { randomUUID } from 'node:crypto';
 import type { CallToolResult, Client } from '@modelcontextprotocol/client';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, inject, it, vi } from 'vitest';
 import { connectAssistant, grant, prepareEndpoint } from '../../tools/assistant.ts';
+import { findSection } from '../../tools/book-tools.ts';
 import type { WorkOS } from '../../tools/workos.ts';
 import { connect } from '../database/database.ts';
 import type { Database } from '../database/database.ts';
 import { enterAuthor } from '../operations/authors.ts';
 import { addBook, listBooks } from '../operations/books.ts';
+import { removeBook, removeSection } from '../operations/trash.ts';
 
 describe('an assistant', function () {
   let workos: WorkOS;
@@ -103,6 +105,18 @@ describe('an assistant', function () {
     expect(foreign).toEqual(await use('read_book', { id: randomUUID() }));
     expect(foreign).toEqual(await use('read_book', { id: 'The Glass Harbour' }));
     expect((await use('list_books')).structuredContent).toEqual({ books: [] });
+  });
+
+  it('sees neither a deleted book nor a deleted section', async function () {
+    const kept = await addBook(database, anna, 'The Glass Harbour');
+    const deleted = await addBook(database, anna, 'Winter Post');
+
+    await removeBook(database, anna, deleted.id);
+    await removeSection(database, anna, kept.id, await findSection(database, kept.id, 'Термины'));
+
+    expect((await use('list_books')).structuredContent).toEqual({ books: [{ id: kept.id, name: 'The Glass Harbour' }] });
+    expect(await use('read_book', { id: deleted.id })).toMatchObject({ isError: true });
+    expect((await use('read_book', { id: kept.id })).structuredContent).toMatchObject({ sections: [{ name: 'Персонажи' }, { name: 'Сюжет' }, { name: 'Заметки' }] });
   });
 
   it('is told what a usable name is when it gives another one', async function () {

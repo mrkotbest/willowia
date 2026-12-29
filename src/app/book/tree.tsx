@@ -7,19 +7,26 @@ import { openPane } from '../settings/pane-address.ts';
 import type { PaneId } from '../settings/panes.ts';
 import { BookSwitch } from './book-switch.tsx';
 import { SectionGroup } from './section-group.tsx';
+import { TrashButton } from './trash-button.tsx';
 
 interface Properties {
   others: Book[];
   profile: Profile;
+  onOpenTrash: () => void;
   // Called when something in it takes the author elsewhere, which on a phone takes the tree away.
   onLeave: () => void;
 }
 
 // What a book holds, and the ways out of it.
-export function Tree({ others, profile, onLeave }: Properties) {
+export function Tree({ others, profile, onOpenTrash, onLeave }: Properties) {
   function openSettings(pane: PaneId): void {
     onLeave();
     openPane(pane);
+  }
+
+  function openTrash(): void {
+    onLeave();
+    onOpenTrash();
   }
 
   return (
@@ -29,6 +36,7 @@ export function Tree({ others, profile, onLeave }: Properties) {
       <div className="-mx-1 min-h-0 flex-1 overflow-y-auto px-1 pb-1">
         <SectionGroup onOpenPane={openSettings} onLeave={onLeave} />
       </div>
+      <TrashButton onClick={openTrash} />
       <AccountRow profile={profile} onOpenPane={openSettings} />
     </div>
   );

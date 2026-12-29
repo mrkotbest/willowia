@@ -15,8 +15,9 @@ import { ReadyButton } from '../../parts/ready-button.tsx';
 import { useTexts } from '../../texts/use-texts.ts';
 import { addBook } from '../books/actions.ts';
 import { CoverChoice } from '../covers/cover-choice.tsx';
+import { BOOK_ADDER } from './find-chosen.ts';
 
-// Adds a book to those there are, and enters it.
+// Adds a book to those there are, the deleted ones among them, and enters it.
 export function NewBook({ books }: { books: number }) {
   const { shelf, site } = useTexts();
   const router = useRouter();
@@ -52,7 +53,7 @@ export function NewBook({ books }: { books: number }) {
 
   return (
     <>
-      <ReadyButton kind="outline" onClick={begin}>
+      <ReadyButton id={BOOK_ADDER} kind="outline" onClick={begin}>
         <PlusIcon />
         {shelf.add}
       </ReadyButton>

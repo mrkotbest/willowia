@@ -1,6 +1,7 @@
 'use client';
 
 import type { OpenBook } from '../../books/book.ts';
+import { without } from '../../books/by-id.ts';
 import type { Drawing } from '../../books/drawings.ts';
 import { moveBeside, sectionsInOrder } from '../../books/order.ts';
 import type { SectionOrder, Side } from '../../books/order.ts';
@@ -8,6 +9,8 @@ import type { Section, SectionChange } from '../../books/section.ts';
 import { useKept } from '../../parts/use-kept.ts';
 import { useTexts } from '../../texts/use-texts.ts';
 import * as actions from '../books/actions.ts';
+import { useTrash } from '../trash/use-trash.ts';
+import { useSectionLeave } from './use-section-leave.ts';
 
 interface BookChanges {
   book: OpenBook;
@@ -17,12 +20,16 @@ interface BookChanges {
   changeSection(this: void, id: string, change: SectionChange): void;
   moveSection(this: void, id: string, neighbour: string, side: Side): void;
   orderSections(this: void, order: SectionOrder): void;
+  // Leaves the open page once the section is in the trash, if that page would show nothing any more.
+  removeSection(this: void, section: Section): void;
 }
 
-// Every change shows at once, as the server will have it a moment later.
-export function useBookChanges(saved: OpenBook): BookChanges {
+// Every change shows at once, as the server will have it a moment later. The page of a card tells which section it stands in.
+export function useBookChanges(saved: OpenBook, cardSection: string | undefined): BookChanges {
   const { site } = useTexts();
+  const { remove } = useTrash();
   const [book, change] = useKept(saved, site.notSaved);
+  const leave = useSectionLeave(book, cardSection);
 
   function renameBook(name: string): void {
     change(function predict(current) {
@@ -80,5 +87,13 @@ export function useBookChanges(saved: OpenBook): BookChanges {
     });
   }
 
-  return { book, renameBook, chooseDrawing, addSection, changeSection, moveSection, orderSections };
+  function removeSection({ id, name }: Section): void {
+    change(function predict(current) {
+      return { ...current, sections: without(current.sections, id) };
+    }, function keep() {
+      return remove({ kind: 'section', book: book.id, id, name }, leave);
+    });
+  }
+
+  return { book, renameBook, chooseDrawing, addSection, changeSection, moveSection, orderSections, removeSection };
 }

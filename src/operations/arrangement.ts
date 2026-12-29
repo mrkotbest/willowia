@@ -20,6 +20,13 @@ export function requireListed(listed: { id: string }[], id: unknown, missing: ne
   return found.id;
 }
 
+// What lies in the trash keeps its place among the others, but nothing is moved from there or beside it.
+export function withoutRemoved<Item extends { removed: Date | null }>(listed: Item[]): Item[] {
+  return listed.filter(function isThere({ removed }): boolean {
+    return removed === null;
+  });
+}
+
 export function identify(item: { id: string }): string {
   return item.id;
 }

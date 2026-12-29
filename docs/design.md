@@ -443,7 +443,7 @@ There is one trash for each place: the shelf has one for books, a book has one f
 | A board | waypoints | Board |
 | A link | link-2 | the words of its last stage, or "Link" |
 
-After the note comes how long it stays: "27 days left"; in the last three days the words are in `destructive`, and for one day or less "disappears tomorrow". The day is taken once when the list opens, so that rows agree with one another. Nothing is emptied by hand; after 30 days a thing and whatever hung on it goes for good: the subsections and cards of a section, the links and places of a card. Books too.
+After the note comes how long it stays: "27 days left"; in the last three days the words are in `destructive`, and for one day or less "disappears tomorrow". The day is taken once when the list opens, so that rows agree with one another. Nothing is emptied by hand; in the night after its 30 days a thing and whatever hung on it goes for good: the subsections and cards of a section, the links and places of a card. Books too.
 
 Taking back says so ("“Name” is back") and does not ask. A card taken back brings its section along, and its parent section if that is in the trash too; the other cards that lay in that section stay in the trash, each with a row of its own, and the notice says "“Name” is back, and so is the section “Section”". A section taken back brings back what it held when it went, the whole of it, and its parent if that is in the trash; if the parent is a subsection and so would make a third level, the section goes to the top. A board and a link return as they were; a link whose cards are gone has no row.
 
@@ -636,7 +636,7 @@ Nothing has a visible handle: a row of the tree, a tile of a section, a row of t
 
 ### Undo
 
-After the author does something that is easy to do by mistake, a notice says so and offers **Undo** for five seconds: deleting a card, section, board, link or book; moving a card into another section, by the menu or by dragging; dropping a card on a board in the tree; taking a card off a board; arranging; removing a field, a text or the picture of a card; putting back from the history. Undo returns exactly the parts that action changed, as putting back does, and leaves the rest. It is not offered for the usual typing, for moving a card about a board, or for the choices in the settings. Disconnecting an assistant cannot be undone here, so it asks first.
+After the author does something that is easy to do by mistake, a notice says so and offers **Undo** for five seconds: deleting a card, section, board, link or book; moving a card into another section, by the menu or by dragging; dropping a card on a board in the tree; taking a card off a board; arranging; removing a field, a text or the picture of a card; putting back from the history. Undo returns exactly the parts that action changed, as putting back does, and leaves the rest. After a deletion it says that the thing is back, in the words of the trash. It is not offered for the usual typing, for moving a card about a board, or for the choices in the settings. Disconnecting an assistant cannot be undone here, so it asks first.
 
 ### History
 

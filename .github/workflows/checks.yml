@@ -41,22 +41,28 @@ jobs:
       - run: npm run typecheck
       - run: npm test
 
-  # Each screen has a computer of its own, because together they take longer than anyone waits for.
-  # WebKit draws without a graphics card, so its larger screens are shared out among several.
+  # Each screen is shared out among several computers, because together they take longer than anyone waits for.
+  # WebKit draws without a graphics card, so its larger screens have more of them.
   browser:
     name: ${{ matrix.browser }} ${{ matrix.width }}, ${{ matrix.part }} of ${{ matrix.parts }}
     runs-on: ubuntu-latest
+    # One computer can be twice as slow as the next, so this is only for a run that hangs.
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { browser: chromium, width: 374, part: 1, parts: 1 }
-          - { browser: chromium, width: 1180, part: 1, parts: 1 }
-          - { browser: chromium, width: 2560, part: 1, parts: 1 }
-          - { browser: webkit, width: 374, part: 1, parts: 1 }
-          - { browser: webkit, width: 1180, part: 1, parts: 2 }
-          - { browser: webkit, width: 1180, part: 2, parts: 2 }
+          - { browser: chromium, width: 374, part: 1, parts: 2 }
+          - { browser: chromium, width: 374, part: 2, parts: 2 }
+          - { browser: chromium, width: 1180, part: 1, parts: 2 }
+          - { browser: chromium, width: 1180, part: 2, parts: 2 }
+          - { browser: chromium, width: 2560, part: 1, parts: 2 }
+          - { browser: chromium, width: 2560, part: 2, parts: 2 }
+          - { browser: webkit, width: 374, part: 1, parts: 2 }
+          - { browser: webkit, width: 374, part: 2, parts: 2 }
+          - { browser: webkit, width: 1180, part: 1, parts: 3 }
+          - { browser: webkit, width: 1180, part: 2, parts: 3 }
+          - { browser: webkit, width: 1180, part: 3, parts: 3 }
           - { browser: webkit, width: 2560, part: 1, parts: 4 }
           - { browser: webkit, width: 2560, part: 2, parts: 4 }
           - { browser: webkit, width: 2560, part: 3, parts: 4 }

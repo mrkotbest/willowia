@@ -18,6 +18,9 @@ let changed: Address | undefined;
 
 let guarded: boolean = false;
 
+// Told once a step of the history has been taken back.
+let folded: (() => void) | undefined;
+
 const { listen, tell } = createListeners();
 
 // What a parameter of the address says. It is followed at once, whatever the page is waiting for.
@@ -50,6 +53,14 @@ export function changeParameter(name: string, value: string | undefined, step: S
   follow();
 }
 
+// Takes back the step that a change has made and leaves the address as it is, so that the page is in the history only once.
+export async function foldStep(): Promise<void> {
+  return new Promise(function wait(done): void {
+    folded = done;
+    window.history.back();
+  });
+}
+
 // Has to stand once on every page whose address is changed here.
 export function useAddressUpkeep(): void {
   const path: string = usePathname();
@@ -62,17 +73,27 @@ export function useAddressUpkeep(): void {
     // Otherwise Back has only changed the address, of which Next.js is not told either.
     function goAlong(event: PopStateEvent): void {
       const returning: boolean = leaving;
+      const done = folded;
 
+      folded = undefined;
       leaving = window.location.pathname !== path;
 
-      if (leaving)
+      if (leaving) {
+        done?.();
+
         return;
+      }
 
       if (!returning)
         event.stopImmediatePropagation();
 
       guard();
+
+      if (done !== undefined)
+        History.prototype.replaceState.call(window.history, window.history.state, '', `${path}${changed?.search ?? ''}`);
+
       follow();
+      done?.();
     }
 
     // While the event is caught, before Next.js hears of it.

@@ -2,7 +2,7 @@
 
 import { XIcon } from 'lucide-react';
 import { useEffect, useEffectEvent, useId, useLayoutEffect, useRef, useState } from 'react';
-import type { ChangeEvent, KeyboardEvent } from 'react';
+import type { ChangeEvent, FocusEvent, KeyboardEvent } from 'react';
 import { isSameName, toLine } from '../../books/names.ts';
 import { Field } from '../../parts/field.tsx';
 import { IconButton } from '../../parts/icon-button.tsx';
@@ -77,8 +77,9 @@ export function Chips({ name, items, most, longest, onChange }: Properties) {
     return true;
   }
 
-  function leave(): void {
-    add(false);
+  // In Safari the focus leaves the field as soon as the settings begin to close, while they still show.
+  function leave({ target }: FocusEvent<HTMLInputElement>): void {
+    add(target.closest('[data-closed]') !== null);
   }
 
   function remove(place: number): void {

@@ -34,7 +34,7 @@
 
 .sliding[data-starting-style],
 .sliding[data-ending-style] {
-  translate: -2.5rem 0;
+  translate: var(--from) 0;
   opacity: 0;
 }
 
