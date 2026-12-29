@@ -24,11 +24,9 @@ test.beforeEach(async function enter({ page }): Promise<void> {
 
 test('a card is deleted from its section and comes back by Undo, at its place', async function run({ page }): Promise<void> {
   await addCards(page, 'Characters', ['Anna', 'Mark', 'Olga']);
-  await chooseInActions(page, 'Mark', 'Delete');
+  await untilHeld(page, 'Mark', chooseInActions(page, 'Mark', 'Delete'));
   await expect(listCards(page, 'Characters')).toHaveText([/Anna/, /Olga/]);
   await expect(findCard(page, 'Characters', 'Olga')).toBeFocused();
-  // Under the mouse the notice stays, however long the look at the screen takes.
-  await findNotice(page, '“Mark” is in the trash').hover();
   await expectSoundScreen(page);
   await expectCount(page, 'Characters', 2);
 
@@ -71,8 +69,7 @@ test('an open card is deleted, the page goes to its section, and the words typed
 
   await expect(listTrash(trash)).toHaveText([/Mark\s*Characters, 30 days left/]);
   await expectSoundScreen(page);
-  await takeBack(trash, 'Mark');
-  await expect(findNotice(page, '“Mark” is back')).toBeVisible();
+  await untilSaid(page, '“Mark” is back', takeBack(trash, 'Mark'));
   await expect(trash.getByText('The trash is empty')).toBeVisible();
   await expectSoundScreen(page);
   await closeTrash(page, trash);
@@ -83,8 +80,7 @@ test('an open card is deleted, the page goes to its section, and the words typed
 test('Back does not lead to a card that was deleted from its own page', async function run({ page }): Promise<void> {
   await addCard(page, 'Anna');
   await page.getByRole('button', { name: 'More', exact: true }).click();
-  await findRow(page, 'More', 'Delete').click();
-  await expect(findNotice(page, '“Anna” is in the trash')).toBeVisible();
+  await untilSaid(page, inTrash('Anna'), findRow(page, 'More', 'Delete').click());
   await expect(page.getByRole('heading', { level: 1, name: 'Characters' })).toBeVisible();
   await page.goBack();
   await expect(page.getByRole('heading', { level: 1, name: 'Characters' })).toBeVisible();
@@ -94,22 +90,19 @@ test('Back does not lead to a card that was deleted from its own page', async fu
 test('an open section is deleted with its cards, and one of them brings it back without the others', async function run({ page }): Promise<void> {
   await openSection(page, 'Terms');
   await addCards(page, 'Terms', ['Anchor', 'Berth', 'Mooring']);
-  await chooseInActions(page, 'Berth', 'Delete');
-  await expect(findNotice(page, '“Berth” is in the trash')).toBeVisible();
+  await untilSaid(page, inTrash('Berth'), chooseInActions(page, 'Berth', 'Delete'));
 
   const tree = await openTree(page);
 
-  await chooseInActions(page, 'Terms', 'Delete');
+  await untilSaid(page, inTrash('Terms'), chooseInActions(page, 'Terms', 'Delete'));
   await expect(listSections(tree)).toHaveText([/Characters/, /Plot/, /Notes/]);
   await expect(listSections(tree).filter({ hasText: 'Notes' })).toBeFocused();
-  await expect(findNotice(page, '“Terms” is in the trash')).toBeVisible();
   await expect(page.getByRole('heading', { level: 1, name: 'Characters', includeHidden: true })).toBeAttached();
 
   const trash = await openTrash(page);
 
   await expect(listTrash(trash)).toHaveText([/Terms\s*Section, 2 cards, 30 days left/, /Berth\s*Terms, 30 days left/]);
-  await takeBack(trash, 'Berth');
-  await expect(findNotice(page, '“Berth” is back, and so is the section “Terms”')).toBeVisible();
+  await untilSaid(page, '“Berth” is back, and so is the section “Terms”', takeBack(trash, 'Berth'));
   await expect(listTrash(trash)).toHaveText([/Anchor\s*Terms, 30 days left/, /Mooring\s*Terms, 30 days left/]);
   await closeTrash(page, trash);
   await openSection(page, 'Terms');
@@ -122,7 +115,7 @@ test('a section comes back by Undo with all it held', async function run({ page 
 
   const tree = await openTree(page);
 
-  await chooseInActions(page, 'Notes', 'Delete');
+  await untilHeld(page, 'Notes', chooseInActions(page, 'Notes', 'Delete'));
   await expect(listSections(tree)).toHaveCount(3);
   await undo(page, 'Notes');
   await expect(listSections(tree)).toHaveText([/Characters/, /Plot/, /Terms/, /Notes/]);
@@ -205,12 +198,13 @@ test('two sections deleted one right after the other leave the page of a third',
     return request.method() === 'GET' && new URL(request.url()).pathname === first;
   });
 
-  await chooseInActions(page, 'Terms', 'Delete');
-  await expect(findNotice(page, '“Terms” is in the trash')).toBeVisible();
-  await chooseInActions(page, 'Characters', 'Delete');
+  await untilSaid(page, inTrash('Terms'), chooseInActions(page, 'Terms', 'Delete'));
+
+  const said = untilSaid(page, inTrash('Characters'), chooseInActions(page, 'Characters', 'Delete'));
+
   await expect(listSections(tree)).toHaveText([/Plot/, /Notes/]);
   release();
-  await expect(findNotice(page, '“Characters” is in the trash')).toBeVisible();
+  await said;
   await expect(page.getByRole('heading', { level: 1, name: 'Plot', includeHidden: true })).toBeAttached();
 });
 
@@ -222,9 +216,10 @@ test('a card deleted while the page is still being read after another one does n
     return request.method() === 'GET' && new URL(request.url()).pathname === pathname;
   });
 
-  await chooseInActions(page, 'Anna', 'Delete');
-  await expect(findNotice(page, '“Anna” is in the trash')).toBeVisible();
-  await chooseInActions(page, 'Mark', 'Delete');
+  await untilSaid(page, inTrash('Anna'), chooseInActions(page, 'Anna', 'Delete'));
+
+  const said = untilSaid(page, inTrash('Mark'), chooseInActions(page, 'Mark', 'Delete'));
+
   await expect(listCards(page, 'Characters')).toHaveText([/Olga/]);
 
   const seen = page.waitForFunction(function isBack(): boolean {
@@ -238,7 +233,7 @@ test('a card deleted while the page is still being read after another one does n
   });
 
   release();
-  await expect(findNotice(page, '“Mark” is in the trash')).toBeVisible();
+  await said;
   expect(await seen).toBe(false);
   await expectCount(page, 'Characters', 1);
 });
@@ -246,7 +241,7 @@ test('a card deleted while the page is still being read after another one does n
 test('a notice over the settings can be answered without closing them', async function run({ page }): Promise<void> {
   await openTree(page);
   await chooseInActions(page, 'Terms', 'Section settings');
-  await page.getByRole('dialog', { name: 'Terms' }).getByRole('button', { name: 'Delete the section' }).click();
+  await untilHeld(page, 'Terms', page.getByRole('dialog', { name: 'Terms' }).getByRole('button', { name: 'Delete the section' }).click());
 
   const all = page.getByRole('dialog', { name: 'All sections' });
 
@@ -265,10 +260,9 @@ test('a book goes from the showcase to the trash of the shelf, and the next one 
   await showcase.getByRole('button', { name: 'Actions: Winter Post' }).click();
   await expect(findRow(page, 'Actions: Winter Post', 'Delete')).toBeVisible();
   await expectSoundScreen(page);
-  await findRow(page, 'Actions: Winter Post', 'Delete').click();
+  await untilSaid(page, inTrash('Winter Post'), findRow(page, 'Actions: Winter Post', 'Delete').click());
   await expect(showcase.getByRole('heading', { level: 1 })).toHaveText('The Glass Harbour');
   await expect(showcase.getByRole('button', { name: 'Actions: The Glass Harbour' })).toBeFocused();
-  await expect(findNotice(page, '“Winter Post” is in the trash')).toBeVisible();
 
   await page.getByRole('button', { name: 'Trash', exact: true }).click();
 
@@ -287,7 +281,7 @@ test('a book goes from the showcase to the trash of the shelf, and the next one 
 
 test('the last book leaves an empty shelf, and comes back by Undo', async function run({ page }): Promise<void> {
   await openShelf(page);
-  await chooseInActions(page, 'The Glass Harbour', 'Delete');
+  await untilHeld(page, 'The Glass Harbour', chooseInActions(page, 'The Glass Harbour', 'Delete'));
   await expect(page.getByRole('heading', { level: 1, name: 'No books yet' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Book', exact: true })).toBeFocused();
   await undo(page, 'The Glass Harbour');
@@ -313,7 +307,7 @@ test('an open book is deleted in its settings, and the page goes to the shelf', 
 
   await tree.getByRole('button', { name: 'Winter Post' }).click();
   await findRow(page, 'Winter Post', 'Name and cover').click();
-  await page.getByRole('dialog', { name: 'Name and cover' }).getByRole('button', { name: 'Delete the book' }).click();
+  await untilHeld(page, 'Winter Post', page.getByRole('dialog', { name: 'Name and cover' }).getByRole('button', { name: 'Delete the book' }).click());
   await expect(page).toHaveURL('/books');
   await expect(findShowcase(page).getByRole('heading', { level: 1 })).toHaveText('The Glass Harbour');
   await expect(page.getByRole('button', { name: 'Actions: The Glass Harbour' })).toBeFocused();
@@ -333,11 +327,10 @@ test('a book is deleted in the settings over the shelf, which close with it', as
 
   const settings = page.getByRole('dialog', { name: 'Name and cover' });
 
-  await settings.getByRole('button', { name: 'Delete the book' }).click();
+  await untilSaid(page, inTrash('Winter Post'), settings.getByRole('button', { name: 'Delete the book' }).click());
   await expect(settings).toHaveCount(0);
   await expect(findShowcase(page).getByRole('heading', { level: 1 })).toHaveText('The Glass Harbour');
   await expect(page.getByRole('button', { name: 'Actions: The Glass Harbour' })).toBeFocused();
-  await expect(findNotice(page, '“Winter Post” is in the trash')).toBeVisible();
 });
 
 test('a card is deleted and taken back with the keyboard alone', async function run({ page }): Promise<void> {
@@ -351,7 +344,7 @@ test('a card is deleted and taken back with the keyboard alone', async function 
   await expect(findRow(page, 'Actions: Anna', 'Delete')).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(findCard(page, 'Characters', 'Mark')).toBeFocused();
-  await expect(findNotice(page, '“Anna” is in the trash')).toBeVisible();
+  await expect(findNotice(page, inTrash('Anna'))).toBeVisible();
   // The page has been read again, and the trash with it.
   await expectCount(page, 'Characters', 1);
 
@@ -389,8 +382,7 @@ test('in the last three days the trash warns, and says when a thing goes', async
     for (const [name, hours] of [['Anna', 29 * DAY + 1], ['Mark', 27 * DAY + 1], ['Olga', 26 * DAY + 1], ['Vera', 1]] as [string, number][]) {
       const address: string = await findCard(page, 'Characters', name).getAttribute('href') ?? '';
 
-      await chooseInActions(page, name, 'Delete');
-      await expect(findNotice(page, `“${name}” is in the trash`)).toBeVisible();
+      await untilSaid(page, inTrash(name), chooseInActions(page, name, 'Delete'));
       await ageRemoved(database, 'cards', address.split('/').at(-1) ?? '', hours);
     }
   } finally {
@@ -428,8 +420,7 @@ test('the trash fits into a low window with more in it than it can show', async 
   await openSection(page, 'Characters');
 
   for (const name of MANY) {
-    await chooseInActions(page, name, 'Delete');
-    await expect(findNotice(page, `“${name}” is in the trash`)).toBeVisible();
+    await untilSaid(page, inTrash(name), chooseInActions(page, name, 'Delete'));
   }
 
   const full = await openTrash(page);
@@ -460,8 +451,7 @@ test('another window shows that a card is gone and that it is back, and what was
 
   await findSummary(other).fill(SUMMARY);
   await page.bringToFront();
-  await chooseInActions(page, 'Anna', 'Delete');
-  await expect(findNotice(page, '“Anna” is in the trash')).toBeVisible();
+  await untilHeld(page, 'Anna', chooseInActions(page, 'Anna', 'Delete'));
   release();
   await other.bringToFront();
   await expect(other.getByRole('heading', { level: 1, name: 'There is nothing here' })).toBeVisible();
@@ -480,10 +470,9 @@ test('a deletion that was not saved is said so, and nothing has gone', async fun
     else
       await route.continue();
   });
-  await chooseInActions(page, 'Anna', 'Delete');
-  await expect(findNotice(page, 'Not saved')).toBeVisible();
+  await untilSaid(page, 'Not saved', chooseInActions(page, 'Anna', 'Delete'));
   await expect(findCard(page, 'Characters', 'Anna')).toBeVisible();
-  await expect(findNotice(page, '“Anna” is in the trash')).toHaveCount(0);
+  await expect(findNotice(page, inTrash('Anna'))).toHaveCount(0);
 
   await findCard(page, 'Characters', 'Anna').click();
   await page.getByRole('button', { name: 'More', exact: true }).click();
@@ -518,9 +507,25 @@ function findNotice(page: Page, words: string): Locator {
   return page.getByRole('region', { name: 'Notices' }).getByText(words, { exact: true });
 }
 
+function inTrash(name: string): string {
+  return `“${name}” is in the trash`;
+}
+
+// Looks for a notice from the moment on in which something is pressed: on a slow computer the press alone can take as long
+// as a notice stays.
+async function untilSaid(page: Page, words: string, pressed: Promise<void>): Promise<void> {
+  await Promise.all([pressed, expect(findNotice(page, words)).toBeVisible()]);
+}
+
+// Deletes a thing and keeps the mouse on the notice, which stays there until it is answered.
+async function untilHeld(page: Page, name: string, pressed: Promise<void>): Promise<void> {
+  await Promise.all([pressed, findNotice(page, inTrash(name)).hover()]);
+}
+
 async function undo(page: Page, name: string): Promise<void> {
-  await page.getByRole('region', { name: 'Notices' }).getByRole('dialog').filter({ hasText: `“${name}” is in the trash` }).getByRole('button', { name: 'Undo' }).click();
-  await expect(findNotice(page, `“${name}” is back`)).toBeVisible();
+  const notice = page.getByRole('region', { name: 'Notices' }).getByRole('dialog').filter({ hasText: inTrash(name) });
+
+  await untilSaid(page, `“${name}” is back`, notice.getByRole('button', { name: 'Undo' }).click());
 }
 
 async function colourOf(words: Locator): Promise<string> {
