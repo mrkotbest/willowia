@@ -42,15 +42,25 @@ jobs:
       - run: npm test
 
   # Each screen has a computer of its own, because together they take longer than anyone waits for.
+  # WebKit draws without a graphics card, so its larger screens are shared out among several.
   browser:
-    name: ${{ matrix.browser }} ${{ matrix.width }}
+    name: ${{ matrix.browser }} ${{ matrix.width }}, ${{ matrix.part }} of ${{ matrix.parts }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        browser: [chromium, webkit]
-        width: [374, 1180, 2560]
+        include:
+          - { browser: chromium, width: 374, part: 1, parts: 1 }
+          - { browser: chromium, width: 1180, part: 1, parts: 1 }
+          - { browser: chromium, width: 2560, part: 1, parts: 1 }
+          - { browser: webkit, width: 374, part: 1, parts: 1 }
+          - { browser: webkit, width: 1180, part: 1, parts: 2 }
+          - { browser: webkit, width: 1180, part: 2, parts: 2 }
+          - { browser: webkit, width: 2560, part: 1, parts: 4 }
+          - { browser: webkit, width: 2560, part: 2, parts: 4 }
+          - { browser: webkit, width: 2560, part: 3, parts: 4 }
+          - { browser: webkit, width: 2560, part: 4, parts: 4 }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -61,13 +71,13 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps ${{ matrix.browser }}
-      - run: npm run test:browser -- --project="${{ matrix.browser }} ${{ matrix.width }} *"
+      - run: npm run test:browser -- --project="${{ matrix.browser }} ${{ matrix.width }} *" --shard=${{ matrix.part }}/${{ matrix.parts }}
       # What the page showed cannot be told from the message alone when a test fails only here.
       - name: Keep the recording of a failed browser test
         if: failure() || cancelled()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: browser-tests-${{ matrix.browser }}-${{ matrix.width }}
+          name: browser-tests-${{ matrix.browser }}-${{ matrix.width }}-${{ matrix.part }}
           path: .playwright/results/
           include-hidden-files: true
           if-no-files-found: ignore

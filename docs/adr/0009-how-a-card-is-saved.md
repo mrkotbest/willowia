@@ -31,6 +31,7 @@ What this does not hold off, and is accepted:
 - A name, a summary or a heading that was in a lost message goes over what another computer has written there since.
 - When words of the author have gone over those of another computer, and no page here had read those, the page may put back what it had read before them.
 - When two computers write the same at the same moment and one of them something more, the other hears of it at its next reading.
+- WebKit, the engine of Safari, breaks off what a page is reading when another address is entered. Next.js then loads the old page anew in the place of the new one, and the address has to be entered once more. Nothing written is lost by it, and links inside the site are not touched.
 
 An order the server can check, a number for every page and message, would hold off the first two. It is not worth two more columns and a rule in every operation as long as the history of a book ([#26](https://github.com/mrkotbest/willowia/issues/26)) keeps what was there before.
 

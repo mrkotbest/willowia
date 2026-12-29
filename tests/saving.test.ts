@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import type { Page, Request } from '@playwright/test';
 import { connect } from '../src/database/database.ts';
-import { addBook, chooseInActions, openTree } from './books.ts';
+import { addBook, chooseInActions, enterAddress, openTree } from './books.ts';
 import { isChange } from './choices.ts';
 import { addCard, clickCrumb, findCard, findHeadings, findName, findText, startWriting, stopWriting, untilKept } from './cards.ts';
 import { expectSoundScreen } from './screen.ts';
@@ -44,7 +44,7 @@ test('opening a card and looking at it in both ways stores nothing', async funct
   await startWriting(page);
   await findText(page, 'Goal').click();
   await stopWriting(page);
-  await page.goto('/books');
+  await enterAddress(page, '/books');
   await expect(page.getByRole('link', { name: 'Open the book' })).toBeVisible();
   expect(sent).toEqual([]);
 });

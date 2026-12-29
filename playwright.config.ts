@@ -14,8 +14,8 @@ const SIZES = [
   { phone: false, viewport: { width: 2560, height: 1440 } },
 ];
 
-// WebKit draws the largest screen without a graphics card, and a long scenario then takes a minute and more.
-const TIMEOUT: number = 120_000;
+// WebKit draws the largest screen without a graphics card, and a long scenario then takes two minutes and more.
+const TIMEOUT: number = 240_000;
 
 // How long something may take to show. A busy computer is late, and that says nothing about the site.
 const PATIENCE: number = 15_000;

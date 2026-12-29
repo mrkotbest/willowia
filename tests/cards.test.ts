@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
 import { LONGEST_TEXT } from '../src/books/text.ts';
 import { connect } from '../src/database/database.ts';
-import { addBook, listSections, openTree } from './books.ts';
+import { addBook, enterAddress, listSections, openTree } from './books.ts';
 import { chooseInList } from './choices.ts';
 import { addCard, addCards, clickCrumb, expectHeadings, findCard, findHeadings, findName, findRead, findReadSummary, findSummary, findText, findTool, startWriting, stopWriting, untilKept } from './cards.ts';
 import { expectSoundScreen } from './screen.ts';
@@ -77,7 +77,7 @@ test('a card left without a name is read when it is opened again, and is shown a
   await expect(edit).toBeEnabled();
   await expect(findName(page)).toHaveCount(0);
 
-  await page.goto(page.url().replace('?edit=1', ''));
+  await enterAddress(page, page.url().replace('?edit=1', ''));
   await expect(main.getByRole('heading', { level: 1, name: 'Untitled' })).toBeVisible();
   await expect(edit).toBeEnabled();
   await expect(findName(page)).toHaveCount(0);
