@@ -27,4 +27,10 @@ export const settings: typeof english = {
   icons: { people: 'Люди', route: 'Путь', dictionary: 'Словарь', notes: 'Заметки', places: 'Места', things: 'Вещи', shapes: 'Фигуры' },
   cards: 'Карточки показывать',
   looks: { portraits: 'Портретами', slips: 'Записками' },
+  cardOrder: 'Порядок карточек',
+  start: 'С чего начинается новая карточка',
+  startHint: 'Готовые карточки не изменятся.',
+  add: 'Добавить',
+  remove: 'Убрать «{name}»',
+  listed: '«{name}» уже есть в списке',
 };

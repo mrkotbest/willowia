@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
-import { addBook, openShelf, openTree } from './books.ts';
+import { addBook, chooseInActions, openShelf, openTree } from './books.ts';
+import { addCard, clickCrumb, stopWriting } from './cards.ts';
 import { untilAtRest } from './screen.ts';
 import { inventAddress, signIn } from './sign-in.ts';
 
@@ -30,9 +31,23 @@ test('a finger finds everything an author presses', async function run({ page })
   await addBook(page, 'The Glass Harbour');
   await expectReach(page, page.getByRole('main'));
 
+  // A card as it is written, as it is read, and its section with a card in it.
+  await addCard(page, 'Anna');
+  await expectReach(page, page.getByRole('main'));
+  await stopWriting(page);
+  await expectReach(page, page.getByRole('main'));
+  await clickCrumb(page, 'Characters');
+  await expect(page.getByRole('main').getByRole('list', { name: 'Characters' }).getByRole('link', { name: 'Anna' })).toBeVisible();
+  await expectReach(page, page.getByRole('main'));
+
   const tree = await openTree(page);
 
   await expectReach(page, tree);
+  await chooseInActions(page, 'Characters', 'Section settings');
+  await expectReach(page, page.getByRole('dialog', { name: 'Characters' }));
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await openTree(page);
   await tree.getByRole('button', { name: 'Actions: Plot' }).tap();
   await expectReach(page, page.getByRole('menu'));
 

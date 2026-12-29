@@ -11,8 +11,7 @@ export const tree: typeof english = {
   later: 'Ниже',
   place: '{name}: {place} из {count}',
   order: 'Порядок',
-  orders: { hand: 'Свой порядок', name: 'От А до Я', backwards: 'От Я до А' },
+  orders: { hand: 'Свой порядок', name: 'От А до Я', backwards: 'От Я до А', count: 'По числу карточек' },
   sectionSettings: 'Настройки раздела',
   allSettings: 'Настройки всех разделов',
-  empty: 'Здесь пока пусто',
 };

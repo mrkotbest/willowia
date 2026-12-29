@@ -56,7 +56,7 @@ export const privacy = {
     points: [
       'session, up to 400 days: contains the email address, name and a link to the profile picture in encrypted form;',
       'sign-in, 10 minutes;',
-      'settings, 400 days: language, appearance, width and visibility of the list of sections, the book last opened.',
+      'settings, 400 days: language, appearance, width and visibility of the list of sections, width of the list of cards, the book last opened.',
     ],
     rest: 'No analytics or advertising cookies are used.',
   },

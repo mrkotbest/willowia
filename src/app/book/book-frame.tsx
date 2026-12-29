@@ -9,6 +9,9 @@ import { SkipLink } from '../../parts/skip-link.tsx';
 import { useSetting } from '../../settings/use-setting.ts';
 import type { Profile } from '../../sign-in/profile.ts';
 import { useTexts } from '../../texts/use-texts.ts';
+import { createListPlace, ListPlaceContext } from '../card/list-place.ts';
+import { FailureStrip } from '../failure-strip.tsx';
+import { FreshPages } from '../fresh-pages.tsx';
 import { BookSettings } from './book-settings.tsx';
 import { pageLook } from './page-look.ts';
 import { TreeColumn } from './tree-column.tsx';
@@ -34,6 +37,8 @@ export function BookFrame({ saved, others, profile, children }: Properties) {
   const [shown, show] = useSetting('tree');
   const [last, remember] = useSetting('book');
   const [sheet, setSheet] = useState<boolean>(false);
+  const [cardSection, setCardSection] = useState<string>();
+  const [listPlace] = useState(createListPlace);
   const content = useRef<HTMLElement>(null);
 
   // The shelf shows the book one was in last.
@@ -72,17 +77,21 @@ export function BookFrame({ saved, others, profile, children }: Properties) {
 
   return (
     <BookContext value={state}>
-      <TreeContext value={{ toggle }}>
-        <SkipLink words={tree.skip} target={content} />
-        <div className="flex h-dvh overflow-hidden bg-sidebar">
-          <TreeColumn>{inside}</TreeColumn>
-          <Sheet open={sheet} title={tree.sections} onClose={closeSheet}><nav aria-label={tree.sections} className="min-h-0 flex-1">{inside}</nav></Sheet>
-          <main ref={content} id="content" tabIndex={-1} className={pageLook} data-tree={shown}>
-            {children}
-          </main>
-        </div>
-        <BookSettings profile={profile} />
-        <DragGhost />
+      <TreeContext value={{ toggle, cardSection, setCardSection }}>
+        <ListPlaceContext value={listPlace}>
+          <SkipLink words={tree.skip} target={content} />
+          <div className="flex h-dvh overflow-hidden bg-sidebar">
+            <TreeColumn>{inside}</TreeColumn>
+            <Sheet open={sheet} title={tree.sections} onClose={closeSheet}><nav aria-label={tree.sections} className="min-h-0 flex-1">{inside}</nav></Sheet>
+            <main ref={content} id="content" tabIndex={-1} className={pageLook} data-tree={shown}>
+              <FailureStrip />
+              <FreshPages />
+              {children}
+            </main>
+          </div>
+          <BookSettings profile={profile} />
+          <DragGhost />
+        </ListPlaceContext>
       </TreeContext>
     </BookContext>
   );

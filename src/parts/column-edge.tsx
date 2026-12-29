@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef } from 'react';
-import type { KeyboardEvent, PointerEvent } from 'react';
+import type { KeyboardEvent, MouseEvent, PointerEvent } from 'react';
 
 interface Properties {
   name: string;
@@ -74,6 +74,11 @@ export function ColumnEdge({ name, width, least, usual, most, onMove, onSettle }
   }
 
   return (
-    <div role="separator" tabIndex={0} aria-orientation="vertical" aria-label={name} aria-valuenow={width} aria-valuemin={least} aria-valuemax={most} onPointerDown={take} onPointerMove={drag} onLostPointerCapture={letGo} onDoubleClick={reset} onKeyDown={step} onKeyUp={settle} onBlur={settle} className="absolute inset-y-0 right-0 z-10 w-2 cursor-col-resize touch-none outline-none select-none after:absolute after:inset-y-0 after:left-1/2 after:w-0.5 after:-translate-x-1/2 after:rounded-full after:transition-colors hover:after:bg-primary/50 focus-visible:after:bg-primary active:after:bg-primary" />
+    <div role="separator" tabIndex={0} aria-orientation="vertical" aria-label={name} aria-valuenow={width} aria-valuemin={least} aria-valuemax={most} onMouseDown={selectNothing} onPointerDown={take} onPointerMove={drag} onLostPointerCapture={letGo} onDoubleClick={reset} onKeyDown={step} onKeyUp={settle} onBlur={settle} className="absolute inset-y-0 right-0 z-10 w-2 cursor-col-resize touch-none outline-none select-none after:absolute after:inset-y-0 after:left-1/2 after:w-0.5 after:-translate-x-1/2 after:rounded-full after:transition-colors hover:after:bg-primary/50 focus-visible:after:bg-primary active:after:bg-primary" />
   );
+}
+
+// Safari would select the words the pointer goes over, and carry them away the next time the edge is taken.
+function selectNothing(event: MouseEvent): void {
+  event.preventDefault();
 }

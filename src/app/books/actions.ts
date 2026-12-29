@@ -2,11 +2,12 @@
 
 import { revalidatePath } from 'next/cache';
 import type { Drawing } from '../../books/drawings.ts';
-import type { Order, Side } from '../../books/order.ts';
+import type { SectionOrder, Side } from '../../books/order.ts';
 import type { SectionChange } from '../../books/section.ts';
 import { getDatabase } from '../../database/database.ts';
 import type { Database } from '../../database/database.ts';
 import * as books from '../../operations/books.ts';
+import * as cards from '../../operations/cards.ts';
 import * as sections from '../../operations/sections.ts';
 import type { Language } from '../../settings/language.ts';
 import { readLanguage } from '../../settings/settings.ts';
@@ -36,8 +37,10 @@ export async function chooseDrawing(book: string, drawing: Drawing): Promise<voi
 }
 
 export async function addSection(book: string, name: string): Promise<void> {
+  const language: Language = await readLanguage();
+
   await write(function add(database, author: string): Promise<unknown> {
-    return sections.addSection(database, author, book, name);
+    return sections.addSection(database, author, book, name, { language });
   });
 }
 
@@ -53,9 +56,29 @@ export async function moveSection(book: string, section: string, neighbour: stri
   });
 }
 
-export async function orderSections(book: string, order: Order): Promise<void> {
+export async function orderSections(book: string, order: SectionOrder): Promise<void> {
   await write(function choose(database, author: string): Promise<void> {
     return sections.orderSections(database, author, book, order);
+  });
+}
+
+// Gives the identifier of the new card, so that it can be opened at once.
+export async function addCard(book: string, section: string): Promise<string> {
+  return write(function add(database, author: string): Promise<string> {
+    return cards.addCard(database, author, book, section);
+  });
+}
+
+// Gives the identifier of the new text.
+export async function addText(book: string, card: string): Promise<string> {
+  return write(function add(database, author: string): Promise<string> {
+    return cards.addText(database, author, book, card);
+  });
+}
+
+export async function moveCard(book: string, card: string, neighbour: string, side: Side): Promise<void> {
+  await write(function move(database, author: string): Promise<void> {
+    return cards.moveCard(database, author, book, card, neighbour, side);
   });
 }
 

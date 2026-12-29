@@ -26,4 +26,10 @@ export const settings = {
   icons: { people: 'People', route: 'Route', dictionary: 'Dictionary', notes: 'Notes', places: 'Places', things: 'Things', shapes: 'Shapes' },
   cards: 'Cards are shown as',
   looks: { portraits: 'Portraits', slips: 'Slips' },
+  cardOrder: 'Order of cards',
+  start: 'New cards start with',
+  startHint: 'Existing cards stay as they are.',
+  add: 'Add',
+  remove: 'Remove “{name}”',
+  listed: '“{name}” is already in the list',
 };

@@ -3,16 +3,22 @@
 import { useSyncExternalStore } from 'react';
 import type { PointerEvent as ReactPointerEvent } from 'react';
 import type { Side } from '../books/order.ts';
+import { createListeners } from './listeners.ts';
+import { scrollBoxUnder } from './scroll-box.ts';
 
 interface Dragged {
   id: string;
   name: string;
+  // The list it belongs to; it lands only on places of the same list.
+  list: string;
 }
 
 export interface Landing {
   // The thing it would land beside.
   neighbour: string;
   side: Side;
+  // The places stand side by side, so the thing lands by the left or right half of one and not by the upper or lower.
+  across: boolean;
 }
 
 interface Drag {
@@ -26,20 +32,20 @@ interface Drag {
 const FAR: number = 6;
 const REST: number = 350;
 
-const listeners = new Set<() => void>();
+const changes = createListeners();
 
 let current: Drag | undefined;
 
 export function useDrag(): Drag | undefined {
-  return useSyncExternalStore(subscribe, function read(): Drag | undefined {
+  return useSyncExternalStore(changes.listen, function read(): Drag | undefined {
     return current;
   }, function rest(): undefined {});
 }
 
-// On which side of this thing the dragged one would land, so that only the places concerned are drawn again.
-export function useLandingSide(id: string): Side | undefined {
-  return useSyncExternalStore(subscribe, function read(): Side | undefined {
-    return current?.landing?.neighbour === id ? current.landing.side : undefined;
+// Where the dragged thing would land beside this one, so that only the places concerned are drawn again.
+export function useLanding(id: string): Landing | undefined {
+  return useSyncExternalStore(changes.listen, function read(): Landing | undefined {
+    return current?.landing?.neighbour === id ? current.landing : undefined;
   }, function rest(): undefined {});
 }
 
@@ -54,13 +60,37 @@ export function startDrag(press: ReactPointerEvent, thing: Dragged, onLand: (lan
   const { signal } = watch;
   const hold = byMouse ? undefined : setTimeout(pickUp, REST);
   let cancelled: boolean = false;
+  let frame: number | undefined;
 
   function pickUp(): void {
-    follow(thing, clientX, clientY);
+    carry(clientX, clientY);
+  }
+
+  // A pointer that rests near an edge still has the box scrolling, so this runs by frames and not by movements.
+  function scroll(): void {
+    frame = undefined;
+
+    if (current === undefined)
+      return;
+
+    if (scrollBoxUnder(current.x, current.y))
+      follow(thing, current.x, current.y);
+
+    frame = requestAnimationFrame(scroll);
+  }
+
+  function carry(x: number, y: number): void {
+    follow(thing, x, y);
+    frame ??= requestAnimationFrame(scroll);
   }
 
   function finish(): void {
     clearTimeout(hold);
+
+    if (frame !== undefined)
+      cancelAnimationFrame(frame);
+
+    frame = undefined;
     watch.abort();
     set(undefined);
   }
@@ -72,7 +102,7 @@ export function startDrag(press: ReactPointerEvent, thing: Dragged, onLand: (lan
     const far: boolean = Math.hypot(event.clientX - clientX, event.clientY - clientY) > FAR;
 
     if (current !== undefined || (far && byMouse))
-      follow(thing, event.clientX, event.clientY);
+      carry(event.clientX, event.clientY);
     else if (far)
       finish();
   }
@@ -120,36 +150,39 @@ export function startDrag(press: ReactPointerEvent, thing: Dragged, onLand: (lan
 }
 
 function follow(thing: Dragged, x: number, y: number): void {
-  set({ thing, x, y, landing: findLanding(thing, x, y) });
+  const landing = findLanding(thing, x, y);
+  const before = current?.landing;
+  const same: boolean = landing !== undefined && before !== undefined && landing.neighbour === before.neighbour && landing.side === before.side && landing.across === before.across;
+
+  set({ thing, x, y, landing: same ? before : landing });
 }
 
 function findLanding(thing: Dragged, x: number, y: number): Landing | undefined {
   const place = document.elementFromPoint(x, y)?.closest<HTMLElement>('[data-place]');
   const neighbour: string | undefined = place?.dataset.place;
 
-  if (!place || neighbour === undefined || neighbour === thing.id)
+  if (!place || neighbour === undefined || neighbour === thing.id || place.dataset.list !== thing.list)
     return undefined;
 
-  const { top, height } = place.getBoundingClientRect();
+  const { top, left, height, width } = place.getBoundingClientRect();
+  const across: boolean = standSideBySide(place);
+  const before: boolean = across ? x < left + width / 2 : y < top + height / 2;
 
-  return { neighbour, side: y < top + height / 2 ? 'before' : 'after' };
+  return { neighbour, side: before ? 'before' : 'after', across };
+}
+
+// The places of a grid with one column lie one under another, as those of a list do.
+function standSideBySide(place: HTMLElement): boolean {
+  const columns: string = place.parentElement ? getComputedStyle(place.parentElement).gridTemplateColumns : '';
+
+  return columns.split(' ').length > 1;
 }
 
 function set(next: Drag | undefined): void {
   current = next;
   document.documentElement.toggleAttribute('data-dragging', next !== undefined);
 
-  for (const listener of listeners) {
-    listener();
-  }
-}
-
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener);
-
-  return function unsubscribe(): void {
-    listeners.delete(listener);
-  };
+  changes.tell();
 }
 
 function swallow(event: Event): void {

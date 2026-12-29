@@ -2,7 +2,7 @@
 
 A workspace for everything around a novel: its characters, plot, world, terms and notes. In Russian and English.
 
-**Status:** just started. At <https://willowia.vercel.app> an invited author signs in, keeps books on a shelf and sets up the sections in them, and ChatGPT and Claude Code can list, read and add books for her; the rest of what follows is designed, not built yet.
+**Status:** just started. At <https://willowia.vercel.app> an invited author signs in, keeps books on a shelf, sets up the sections in them and writes cards there, and ChatGPT and Claude Code can list, read and add books for her; the rest of what follows is designed, not built yet.
 
 ## What it will do
 

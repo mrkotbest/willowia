@@ -1,6 +1,6 @@
 import type { Generated } from 'kysely';
 import type { Drawing } from '../books/drawings.ts';
-import type { Order } from '../books/order.ts';
+import type { Order, SectionOrder } from '../books/order.ts';
 import type { Icon, Look, Mark } from '../books/section.ts';
 import type { Language } from '../settings/language.ts';
 
@@ -16,7 +16,7 @@ export interface Tables {
     author: string;
     name: string;
     drawing: Drawing;
-    section_order: Generated<Order>;
+    section_order: Generated<SectionOrder>;
     created_at: Generated<Date>;
     changed_at: Generated<Date>;
   };
@@ -28,6 +28,24 @@ export interface Tables {
     mark: Mark | null;
     icon: Generated<Icon>;
     look: Generated<Look>;
+    card_order: Generated<Order>;
+    headings: Generated<string[]>;
+  };
+  cards: {
+    id: Generated<string>;
+    section: string;
+    position: number;
+    name: Generated<string>;
+    summary: Generated<string>;
+    revision: Generated<number>;
+  };
+  texts: {
+    id: Generated<string>;
+    card: string;
+    position: number;
+    name: Generated<string>;
+    body: Generated<string>;
+    removed_at: Generated<Date | null>;
   };
   kysely_migration: {
     name: string;

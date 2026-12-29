@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
 import { addBook, chooseInActions, isPhone, listSections, openTree } from './books.ts';
 import { chooseInList, isChange, untilSaved } from './choices.ts';
+import { drag, findMiddle } from './drag.ts';
 import { holdBack } from './hold-back.ts';
 import { expectSoundScreen, untilAtRest } from './screen.ts';
 import { inventAddress, signIn } from './sign-in.ts';
@@ -52,12 +53,12 @@ test('sections that are added faster than they are kept show once each', async f
 
   await addSection(tree, 'Families');
   await addSection(tree, 'Places');
-  await expect(rows).toHaveText(['Characters', 'Plot', 'Terms', 'Notes', 'Families', 'Places']);
+  await expect(rows).toHaveText([...emptyRows(['Characters', 'Plot', 'Terms', 'Notes']), 'Families', 'Places']);
 
   // Once it is kept, a new section can be opened.
   letGo();
   await expect(listSections(tree)).toHaveCount(6);
-  await expect(rows).toHaveText(['Characters', 'Plot', 'Terms', 'Notes', 'Families', 'Places']);
+  await expect(rows).toHaveText(emptyRows(['Characters', 'Plot', 'Terms', 'Notes', 'Families', 'Places']));
   await page.reload();
   await expect(listSections(await openTree(page))).toHaveText(['Characters', 'Plot', 'Terms', 'Notes', 'Families', 'Places']);
 });
@@ -84,7 +85,7 @@ test('a change that could not be kept goes alone, and the one after it stays', a
 
   letGo();
   await expect(page.getByRole('region', { name: 'Notices' }).getByText('Not saved')).toBeVisible();
-  await expect(rows).toHaveText(['Characters', 'Plot', 'Terms', 'Notes', 'Places']);
+  await expect(rows).toHaveText(emptyRows(['Characters', 'Plot', 'Terms', 'Notes', 'Places']));
   await expect(listSections(tree)).toHaveCount(5);
 });
 
@@ -327,21 +328,9 @@ async function order(page: Page, tree: Locator, name: string): Promise<void> {
   await expect(page.getByRole('menu')).toHaveCount(0);
 }
 
-// Presses on one thing and carries it to the lower half of another, without letting it go.
-async function drag(page: Page, thing: Locator, place: Locator): Promise<void> {
-  const from = await findMiddle(thing);
-  const to = await findMiddle(place);
-
-  await page.mouse.move(from.x, from.y);
-  await page.mouse.down();
-  await page.mouse.move(to.x, to.y + 10, { steps: 6 });
-}
-
-async function findMiddle(place: Locator): Promise<{ x: number; y: number }> {
-  const box = await place.boundingBox();
-
-  if (box === null)
-    throw new Error('There is nothing to take hold of');
-
-  return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+// What the rows of sections without cards say: a number to see beside the name, and the same in words to hear.
+function emptyRows(names: string[]): string[] {
+  return names.map(function tell(name: string): string {
+    return `${name}00 cards`;
+  });
 }

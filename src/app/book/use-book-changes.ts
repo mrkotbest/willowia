@@ -2,8 +2,8 @@
 
 import type { OpenBook } from '../../books/book.ts';
 import type { Drawing } from '../../books/drawings.ts';
-import { inOrder, moveBeside } from '../../books/order.ts';
-import type { Order, Side } from '../../books/order.ts';
+import { moveBeside, sectionsInOrder } from '../../books/order.ts';
+import type { SectionOrder, Side } from '../../books/order.ts';
 import type { Section, SectionChange } from '../../books/section.ts';
 import { useKept } from '../../parts/use-kept.ts';
 import { useTexts } from '../../texts/use-texts.ts';
@@ -16,7 +16,7 @@ interface BookChanges {
   addSection(this: void, name: string): void;
   changeSection(this: void, id: string, change: SectionChange): void;
   moveSection(this: void, id: string, neighbour: string, side: Side): void;
-  orderSections(this: void, order: Order): void;
+  orderSections(this: void, order: SectionOrder): void;
 }
 
 // Every change shows at once, as the server will have it a moment later.
@@ -43,9 +43,9 @@ export function useBookChanges(saved: OpenBook): BookChanges {
   function addSection(name: string): void {
     change(function predict(current) {
       // The server makes the identifiers, so until it answers this one leads nowhere.
-      const added: Section = { id: `new ${current.sections.length}`, name, mark: null, icon: 'shapes', look: 'slips' };
+      const added: Section = { id: `new ${current.sections.length}`, name, mark: null, icon: 'shapes', look: 'slips', order: 'hand', headings: [], cards: 0 };
 
-      return { ...current, sections: inOrder([...current.sections, added], current.order) };
+      return { ...current, sections: sectionsInOrder([...current.sections, added], current.order) };
     }, function keep() {
       return actions.addSection(book.id, name);
     });
@@ -57,7 +57,7 @@ export function useBookChanges(saved: OpenBook): BookChanges {
         return section.id === id ? { ...section, ...changed } : section;
       });
 
-      return { ...current, sections: inOrder(sections, current.order) };
+      return { ...current, sections: sectionsInOrder(sections, current.order) };
     }, function keep() {
       return actions.changeSection(book.id, id, changed);
     });
@@ -71,10 +71,10 @@ export function useBookChanges(saved: OpenBook): BookChanges {
     });
   }
 
-  function orderSections(order: Order): void {
+  function orderSections(order: SectionOrder): void {
     change(function predict(current) {
       // The browser does not know the order by hand while another one is shown; it comes with the answer.
-      return { ...current, order, sections: inOrder(current.sections, order) };
+      return { ...current, order, sections: sectionsInOrder(current.sections, order) };
     }, function keep() {
       return actions.orderSections(book.id, order);
     });

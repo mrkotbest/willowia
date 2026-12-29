@@ -40,6 +40,7 @@ export async function readChoices(): Promise<Choices> {
     size: readChoice(store, 'size'),
     tree: readChoice(store, 'tree'),
     treeWidth: readChoice(store, 'treeWidth'),
+    listWidth: readChoice(store, 'listWidth'),
     book: readChoice(store, 'book'),
   };
 }
