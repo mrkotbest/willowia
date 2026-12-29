@@ -20,3 +20,11 @@ The interface is set in Golos Text. The author's texts are too, unless she choos
 Rejected: Literata for everything, the first plan. It suits a page of a book, but the author chose the look of a workshop, where small words on buttons and boards have to be read at a glance.
 
 The browser tests use `@playwright/test`, with `@axe-core/playwright` for accessibility. They run in Chromium and in WebKit, the engine of Safari, on every size and theme the project promises. Vitest's browser mode was rejected, because it tests components rather than pages of a running site. WebKit is close to an iPhone but not the same: gestures still have to be tried on a real one.
+
+On a computer both browsers draw one pixel to a point, and the phones keep their own density. Playwright gives its Safari two on a computer, which is four times the pixels, and GitHub draws them without a graphics card: at 2560 pixels a press alone took up to eleven seconds there, while a notice stays for five. What goes wrong only on the dense screen of a Mac is not tested.
+
+Measured at 2560 pixels for the tests of the sections and of the trash, each on one computer of GitHub throughout: two pixels to a point took 4.1 and 22 minutes, one took 1.4 and 7. Rejected:
+
+- **A test version of Playwright with a newer WebKit**: 3.4 and 20 minutes by itself, and hardly any gain beside the lower density.
+- **Recordings without screenshots**: 3.7 and 21 minutes, and a failure would be harder to understand.
+- **Notices that stay until the tests have seen them**: the tests would look at another page than the author has.
