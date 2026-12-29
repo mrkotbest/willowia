@@ -76,5 +76,10 @@ export function listSections(tree: Locator): Locator {
 // Opens the menu of the three dots beside a name and presses one of its rows.
 export async function chooseInActions(page: Page, name: string, row: string): Promise<void> {
   await page.getByRole('button', { name: `Actions: ${name}`, exact: true }).click();
-  await page.getByRole('menuitem', { name: row }).click();
+  await findRow(page, `Actions: ${name}`, row).click();
+}
+
+// A row of the menu with this name. The one that was open before is still seen while it fades, and can have the same rows.
+export function findRow(page: Page, menu: string, row: string): Locator {
+  return page.getByRole('menu', { name: menu, exact: true }).getByRole('menuitem', { name: row });
 }

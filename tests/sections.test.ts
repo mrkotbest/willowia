@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
-import { addBook, chooseInActions, isPhone, listSections, openTree } from './books.ts';
+import { addBook, chooseInActions, findRow, isPhone, listSections, openTree } from './books.ts';
 import { chooseInList, isChange, untilSaved } from './choices.ts';
 import { drag, findMiddle } from './drag.ts';
 import { holdBack } from './hold-back.ts';
@@ -162,7 +162,7 @@ test('sections are moved with the keyboard, and their new place is read out', as
   await expect(sections).toHaveText(['Plot', 'Characters', 'Notes', 'Terms']);
 
   await tree.getByRole('button', { name: 'Actions: Plot' }).click();
-  await expect(page.getByRole('menuitem', { name: 'Move up' })).toBeDisabled();
+  await expect(findRow(page, 'Actions: Plot', 'Move up')).toBeDisabled();
 
   await page.reload();
   await expect(listSections(await openTree(page))).toHaveText(['Plot', 'Characters', 'Notes', 'Terms']);
