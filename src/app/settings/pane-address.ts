@@ -1,6 +1,6 @@
 'use client';
 
-import { useSearchParams } from 'next/navigation';
+import { changeParameter, useParameter } from '../address-parameters.ts';
 import type { PaneId } from './panes.ts';
 
 const PARAMETER: string = 'settings';
@@ -10,16 +10,16 @@ let openedHere: boolean = false;
 
 // The pane the address asks for; none means the settings are closed. So Back closes them, and a link can lead into them.
 export function useAskedPane(): string | undefined {
-  return useSearchParams().get(PARAMETER) ?? undefined;
+  return useParameter(PARAMETER);
 }
 
 export function openPane(pane: PaneId): void {
   openedHere = true;
-  window.history.pushState(null, '', addressOf(pane));
+  changeParameter(PARAMETER, pane, 'push');
 }
 
 export function turnToPane(pane: PaneId): void {
-  window.history.replaceState(null, '', addressOf(pane));
+  changeParameter(PARAMETER, pane, 'replace');
 }
 
 export function closePane(): void {
@@ -27,17 +27,6 @@ export function closePane(): void {
     openedHere = false;
     window.history.back();
   } else {
-    window.history.replaceState(null, '', addressOf(undefined));
+    changeParameter(PARAMETER, undefined, 'replace');
   }
-}
-
-function addressOf(pane: PaneId | undefined): string {
-  const address = new URL(window.location.href);
-
-  if (pane === undefined)
-    address.searchParams.delete(PARAMETER);
-  else
-    address.searchParams.set(PARAMETER, pane);
-
-  return address.toString();
 }

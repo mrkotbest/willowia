@@ -12,8 +12,8 @@ export async function requireBook(database: Database, author: string, id: unknow
   return found(await select(database, author, id).executeTakeFirst());
 }
 
-// Whatever writes the sections of a book takes the book first, so that two such writes follow each other
-// and none is lost or leaves two sections in one place.
+// Whatever writes what a book holds, its sections, cards or texts, takes the book first, so that two such writes follow each other
+// and none is lost or leaves two things in one place.
 export async function lockBook(transaction: Transaction<Tables>, author: string, id: unknown): Promise<Found> {
   return found(await select(transaction, author, id).forUpdate().executeTakeFirst());
 }

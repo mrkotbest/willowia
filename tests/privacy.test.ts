@@ -27,7 +27,7 @@ test.describe('in a Russian browser', function russian(): void {
       '11. Изменения',
     ]);
     await expect(page.getByRole('link', { name: 'mrkotbest@gmail.com' })).toHaveAttribute('href', CONTACT);
-    await expect(page.getByRole('listitem').filter({ hasText: 'настройки, 400 дней' })).toContainText('последняя открытая книга');
+    await expect(page.getByRole('listitem').filter({ hasText: 'настройки, 400 дней' })).toContainText('ширина списка карточек, последняя открытая книга');
     await expect(page.getByText('Аналитические и рекламные cookie не используются.')).toBeVisible();
     await expectLinks(page);
     await expectSoundScreen(page);
@@ -55,7 +55,7 @@ test.describe('in an English browser', function english(): void {
       '11. Changes',
     ]);
     await expect(page.getByRole('link', { name: 'mrkotbest@gmail.com' })).toHaveAttribute('href', CONTACT);
-    await expect(page.getByRole('listitem').filter({ hasText: 'settings, 400 days' })).toContainText('the book last opened');
+    await expect(page.getByRole('listitem').filter({ hasText: 'settings, 400 days' })).toContainText('width of the list of cards, the book last opened');
     await expect(page.getByText('No analytics or advertising cookies are used.')).toBeVisible();
     await expectLinks(page);
     await expectSoundScreen(page);

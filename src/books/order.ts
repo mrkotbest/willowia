@@ -3,6 +3,11 @@ export const ORDERS = ['hand', 'name', 'backwards'] as const;
 
 export type Order = (typeof ORDERS)[number];
 
+// Sections can also stand by how many cards they hold, the fullest first.
+export const SECTION_ORDERS = [...ORDERS, 'count'] as const;
+
+export type SectionOrder = (typeof SECTION_ORDERS)[number];
+
 export const SIDES = ['before', 'after'] as const;
 
 export type Side = (typeof SIDES)[number];
@@ -16,6 +21,15 @@ export function inOrder<Item extends { name: string }>(items: Item[], order: Ord
 
   return items.toSorted(function compare(one: Item, other: Item): number {
     return order === 'name' ? NAMES.compare(one.name, other.name) : NAMES.compare(other.name, one.name);
+  });
+}
+
+export function sectionsInOrder<Item extends { name: string; cards: number }>(sections: Item[], order: SectionOrder): Item[] {
+  if (order !== 'count')
+    return inOrder(sections, order);
+
+  return sections.toSorted(function compare(one: Item, other: Item): number {
+    return other.cards - one.cards;
   });
 }
 

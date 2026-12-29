@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { addBook, isPhone, listSections, openShelf, openTree } from './books.ts';
+import { addBook, findRow, isPhone, listSections, openShelf, openTree } from './books.ts';
 import { untilSaved } from './choices.ts';
 import { holdBack } from './hold-back.ts';
 import { expectSoundScreen, untilAtRest } from './screen.ts';
@@ -93,7 +93,7 @@ test('the name of the book leads to the other books and to the shelf', async fun
   const other = await openTree(page);
 
   await other.getByRole('button', { name: 'The Glass Harbour' }).click();
-  await page.getByRole('menuitem', { name: 'All books' }).click();
+  await findRow(page, 'The Glass Harbour', 'All books').click();
   await expect(page).toHaveURL('/books');
   await expect(page.getByRole('heading', { level: 1, name: 'The Glass Harbour' })).toBeVisible();
 });

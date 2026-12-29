@@ -5,4 +5,8 @@ export const sections: typeof english = {
   plot: 'Сюжет',
   terms: 'Термины',
   notes: 'Заметки',
+  headings: {
+    characters: ['Внешность', 'Характер', 'Цель', 'Тайна'],
+    others: ['Описание'],
+  },
 };

@@ -4,6 +4,7 @@ import { Collapsible } from '@base-ui/react/collapsible';
 import { ChevronRightIcon, PlusIcon, Settings2Icon } from 'lucide-react';
 import { useState } from 'react';
 import { isIdentifier } from '../../books/identifier.ts';
+import { SECTION_ORDERS } from '../../books/order.ts';
 import { IconButton } from '../../parts/icon-button.tsx';
 import { MenuButton } from '../../parts/menu-button.tsx';
 import { MenuChoices } from '../../parts/menu-choices.tsx';
@@ -70,7 +71,7 @@ export function SectionGroup({ onOpenPane, onLeave }: Properties) {
         <IconButton ref={home} icon={PlusIcon} name={tree.newSection} size="tinyIcon" onClick={add} className={TOOL} />
         <MenuButton name={fill(site.actions, { name: tree.sections })} size="tinyIcon" side="right" align="start" className={TOOL}>
           <MenuGroup name={tree.order}>
-            <MenuChoices choices={offerOrders(tree.orders)} value={order} onChoose={orderSections} />
+            <MenuChoices choices={offerOrders(tree.orders, SECTION_ORDERS)} value={order} onChoose={orderSections} />
           </MenuGroup>
           <MenuLine />
           <MenuRow icon={Settings2Icon} name={tree.allSettings} onChoose={setUp} />

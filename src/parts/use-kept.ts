@@ -4,6 +4,7 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { log } from '../log.ts';
 import { warn } from './notify.ts';
+import { announce } from './other-windows.ts';
 
 type Predict<State> = (state: State) => State;
 
@@ -42,6 +43,8 @@ export function useKept<State extends object>(saved: State, notSaved: string): [
     });
 
     keep().then(function settle(): void {
+      announce();
+
       // Otherwise the new data, when it is being drawn already, would show with the change on top of it for a moment.
       flushSync(function mark(): void {
         replace({ predict, keptOver: latest.current });

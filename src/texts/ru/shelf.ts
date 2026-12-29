@@ -9,6 +9,7 @@ export const shelf: typeof english = {
   noneLead: 'Первая начинается с названия.',
   loading: 'Книги загружаются',
   changed: 'Последняя правка {when}',
+  holds: '{cards}, последняя правка {when}',
   open: 'Открыть книгу',
   openThis: 'Открыть «{name}»',
   take: 'Взять с полки «{name}»',

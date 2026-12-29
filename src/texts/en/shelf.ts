@@ -7,6 +7,7 @@ export const shelf = {
   noneLead: 'The first one starts with a name.',
   loading: 'Loading the books',
   changed: 'Last changed {when}',
+  holds: '{cards}, last changed {when}',
   open: 'Open the book',
   openThis: 'Open “{name}”',
   take: 'Take “{name}” from the shelf',

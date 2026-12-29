@@ -17,6 +17,9 @@ export const CHOICES = {
 // How wide the tree of a book can be, in pixels.
 export const TREE_WIDTH = { least: 200, usual: 272, most: 420 };
 
+// How wide the list of cards beside an open card can be, in pixels.
+export const LIST_WIDTH = { least: 200, usual: 288, most: 480 };
+
 // Stands for no book: the shelf then shows the one changed last.
 export const NO_BOOK: string = '';
 
@@ -25,13 +28,14 @@ type Listed = { [Name in keyof typeof CHOICES]: (typeof CHOICES)[Name][number] }
 // Everything one browser remembers for the whole site.
 export interface Choices extends Listed {
   treeWidth: string;
+  listWidth: string;
   // The book in the showcase of the shelf: the one entered or taken last.
   book: string;
 }
 
 export type Setting = keyof Choices;
 
-export const FIRST_VISIT: Choices = { language: AUTOMATIC, theme: 'dark', colour: 'dusk', typeface: 'golos', size: '16', tree: 'shown', treeWidth: String(TREE_WIDTH.usual), book: NO_BOOK };
+export const FIRST_VISIT: Choices = { language: AUTOMATIC, theme: 'dark', colour: 'dusk', typeface: 'golos', size: '16', tree: 'shown', treeWidth: String(TREE_WIDTH.usual), listWidth: String(LIST_WIDTH.usual), book: NO_BOOK };
 
 export function isSetting(name: string): name is Setting {
   return Object.hasOwn(FIRST_VISIT, name);
@@ -39,7 +43,10 @@ export function isSetting(name: string): name is Setting {
 
 export function isChoice<Name extends Setting>(name: Name, value: unknown): value is Choices[Name] {
   if (name === 'treeWidth')
-    return isTreeWidth(value);
+    return isWidth(TREE_WIDTH, value);
+
+  if (name === 'listWidth')
+    return isWidth(LIST_WIDTH, value);
 
   if (name === 'book')
     return value === NO_BOOK || isIdentifier(value);
@@ -49,8 +56,8 @@ export function isChoice<Name extends Setting>(name: Name, value: unknown): valu
   return offered[name]?.includes(value) ?? false;
 }
 
-function isTreeWidth(value: unknown): boolean {
+function isWidth({ least, most }: { least: number; most: number }, value: unknown): boolean {
   const width: number = Number(value);
 
-  return String(width) === value && Number.isInteger(width) && width >= TREE_WIDTH.least && width <= TREE_WIDTH.most;
+  return String(width) === value && Number.isInteger(width) && width >= least && width <= most;
 }

@@ -9,8 +9,7 @@ export const tree = {
   later: 'Move down',
   place: '{name}: {place} of {count}',
   order: 'Order',
-  orders: { hand: 'By hand', name: 'A to Z', backwards: 'Z to A' },
+  orders: { hand: 'By hand', name: 'A to Z', backwards: 'Z to A', count: 'By number of cards' },
   sectionSettings: 'Section settings',
   allSettings: 'Settings of all sections',
-  empty: 'Nothing here yet',
 };

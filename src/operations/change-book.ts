@@ -1,17 +1,17 @@
 import { sql } from 'kysely';
 import type { Drawing } from '../books/drawings.ts';
 import { isIdentifier } from '../books/identifier.ts';
-import type { Order } from '../books/order.ts';
+import type { SectionOrder } from '../books/order.ts';
 import type { Database } from '../database/database.ts';
 import { MissingBook } from './missing-book.ts';
 
 interface Change {
   name?: string;
   drawing?: Drawing;
-  section_order?: Order;
+  section_order?: SectionOrder;
 }
 
-// Whatever changes in a book or in its sections is dated on the book, in the same transaction.
+// Whatever changes in a book or in what it holds is dated on the book, in the same transaction.
 export async function changeBook(database: Database, author: string, id: unknown, change: Change = {}): Promise<void> {
   if (!isIdentifier(id))
     throw new MissingBook();

@@ -3,7 +3,7 @@
 import { BookOpenIcon } from 'lucide-react';
 import { useRef } from 'react';
 import { flushSync } from 'react-dom';
-import type { Book } from '../../books/book.ts';
+import type { ShelvedBook } from '../../books/book.ts';
 import type { Drawing } from '../../books/drawings.ts';
 import { EmptyNote } from '../../parts/empty-note.tsx';
 import { travel } from '../../parts/travel.ts';
@@ -19,7 +19,7 @@ import { NewBook } from './new-book.tsx';
 import { Showcase } from './showcase.tsx';
 
 // All books of the author: the one she was in last, or took last, lies in the showcase, and the others stand below.
-export function Shelf({ saved }: { saved: Book[] }) {
+export function Shelf({ saved }: { saved: ShelvedBook[] }) {
   const { shelf, site } = useTexts();
   const [books, change] = useKept(saved, site.notSaved);
   const [taken, take] = useSetting('book');
@@ -59,9 +59,9 @@ export function Shelf({ saved }: { saved: Book[] }) {
     setUp(chosen);
   }
 
-  function patch(part: Partial<Book>, keep: () => Promise<void>): void {
+  function patch(part: Partial<ShelvedBook>, keep: () => Promise<void>): void {
     change(function predict(current) {
-      return current.map(function put(book: Book): Book {
+      return current.map(function put(book: ShelvedBook): ShelvedBook {
         return book.id === chosen ? { ...book, ...part } : book;
       });
     }, keep);

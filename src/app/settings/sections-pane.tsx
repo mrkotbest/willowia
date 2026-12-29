@@ -2,6 +2,7 @@
 
 import { ChevronRightIcon, PlusIcon } from 'lucide-react';
 import { isIdentifier } from '../../books/identifier.ts';
+import { SECTION_ORDERS } from '../../books/order.ts';
 import { Button } from '../../parts/button.tsx';
 import { ChoiceList } from '../../parts/choice-list.tsx';
 import { NameField } from '../../parts/name-field.tsx';
@@ -22,7 +23,7 @@ export function SectionsPane() {
   return (
     <>
       <Row name={settings.order}>
-        <ChoiceList name={settings.order} choices={offerOrders(tree.orders)} value={book.order} onChoose={orderSections} className="w-48 max-sm:w-full" />
+        <ChoiceList name={settings.order} choices={offerOrders(tree.orders, SECTION_ORDERS)} value={book.order} onChoose={orderSections} className="w-48 max-sm:w-full" />
       </Row>
       <div className="flex flex-col gap-3 border-t py-3">
         <ul className="flex flex-col gap-0.5">

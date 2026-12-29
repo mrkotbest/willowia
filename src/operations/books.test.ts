@@ -83,18 +83,18 @@ describe('books', function () {
   });
 
   it.each([
-    ['en', ['Characters', 'Plot', 'Terms', 'Notes']],
-    ['ru', ['Персонажи', 'Сюжет', 'Термины', 'Заметки']],
-  ] as const)('start with four sections named in %s, two of them marked', async function (language: Language, names: readonly string[]) {
+    ['en', ['Characters', 'Plot', 'Terms', 'Notes'], ['Appearance', 'Personality', 'Goal', 'Secret'], ['Description']],
+    ['ru', ['Персонажи', 'Сюжет', 'Термины', 'Заметки'], ['Внешность', 'Характер', 'Цель', 'Тайна'], ['Описание']],
+  ] as const)('start with four sections named in %s, two of them marked, each with the headings of its cards', async function (language: Language, names: readonly string[], characters: readonly string[], others: readonly string[]) {
     const { id } = await addBook(database, anna, 'The Glass Harbour', { language });
     const book = await readBook(database, anna, id);
 
     expect(book).toMatchObject({ id, name: 'The Glass Harbour', order: 'hand', changed: expect.any(Date) as Date });
     expect(book.sections).toEqual([
-      { id: expect.any(String) as string, name: names[0], mark: 'characters', icon: 'people', look: 'portraits' },
-      { id: expect.any(String) as string, name: names[1], mark: 'plot', icon: 'route', look: 'slips' },
-      { id: expect.any(String) as string, name: names[2], mark: null, icon: 'dictionary', look: 'slips' },
-      { id: expect.any(String) as string, name: names[3], mark: null, icon: 'notes', look: 'slips' },
+      { id: expect.any(String) as string, name: names[0], mark: 'characters', icon: 'people', look: 'portraits', order: 'hand', headings: characters, cards: 0 },
+      { id: expect.any(String) as string, name: names[1], mark: 'plot', icon: 'route', look: 'slips', order: 'hand', headings: others, cards: 0 },
+      { id: expect.any(String) as string, name: names[2], mark: null, icon: 'dictionary', look: 'slips', order: 'hand', headings: others, cards: 0 },
+      { id: expect.any(String) as string, name: names[3], mark: null, icon: 'notes', look: 'slips', order: 'hand', headings: others, cards: 0 },
     ]);
   });
 
