@@ -6,7 +6,7 @@ import type { Icon, Look, Section, SectionChange } from '../books/section.ts';
 import type { Database } from '../database/database.ts';
 import { LANGUAGES } from '../settings/language.ts';
 import type { Language } from '../settings/language.ts';
-import { NEXT_POSITION, renumber, requireListed } from './arrangement.ts';
+import { NEXT_POSITION, renumber, requireListed, withoutRemoved } from './arrangement.ts';
 import { changeBook } from './change-book.ts';
 import { requireHeadings } from './headings.ts';
 import { MissingSection } from './missing-section.ts';
@@ -79,9 +79,10 @@ export async function moveSection(database: Database, author: string, book: stri
 
   await database.transaction().execute(async function move(transaction): Promise<void> {
     const { id, order } = await lockBook(transaction, author, book);
-    const listed = await selectSections(transaction).where('book', '=', id).orderBy('position').orderBy('id').execute();
-    const seen: Section[] = sectionsInOrder(listed, order);
-    const moved: Section[] = moveBeside(seen, requireListed(seen, section, MissingSection), requireListed(seen, neighbour, MissingSection), chosen);
+    const listed = await selectSections(transaction).select('removed_at as removed').where('book', '=', id).orderBy('position').orderBy('id').execute();
+    const seen = sectionsInOrder(listed, order);
+    const there = withoutRemoved(seen);
+    const moved = moveBeside(seen, requireListed(there, section, MissingSection), requireListed(there, neighbour, MissingSection), chosen);
 
     await renumber(transaction, 'sections', moved);
     await changeBook(transaction, author, id, { section_order: 'hand' });
@@ -93,11 +94,22 @@ export async function orderSections(database: Database, author: string, book: st
   await changeBook(database, author, book, { section_order: requireChoice('order', SECTION_ORDERS, order) });
 }
 
+// A section in the trash answers like one that is not there.
 export async function requireSection(database: Database, book: string, id: unknown): Promise<Section> {
+  const { removed, ...section } = await requireAnySection(database, book, id);
+
+  if (removed !== null)
+    throw new MissingSection();
+
+  return section;
+}
+
+// The same for one that may lie in the trash, with the time since when it does.
+export async function requireAnySection(database: Database, book: string, id: unknown): Promise<Section & { removed: Date | null }> {
   if (!isIdentifier(id))
     throw new MissingSection();
 
-  const section = await selectSections(database).where('id', '=', id).where('book', '=', book).executeTakeFirst();
+  const section = await selectSections(database).select('removed_at as removed').where('id', '=', id).where('book', '=', book).executeTakeFirst();
 
   if (section === undefined)
     throw new MissingSection();

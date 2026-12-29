@@ -81,7 +81,7 @@ Google deletes a client that nobody has used for six months.
 
 28. In the Vercel project, **Settings → Environment Variables**: the variables of `willowia-production` say Production only, those of `willowia-previews` Preview only.
 29. After the first preview, **Branches** of `willowia-previews` in Neon shows `preview/` with the name of the git branch, and `willowia-production` still has only `main`.
-30. Opening `/health` at the public address shows the newest migration and that Russian search is known.
+30. Opening `/health` at the public address shows the newest migration and that Russian search is known. In the Vercel project, **Settings → Cron Jobs** lists `/purge`, once a day: it empties the trash of what has lain there for 30 days.
 
 31. On a preview, with an address invited in Staging: sign in by email and by Google, add a book, sign out and in again.
 32. On a preview, with an address that was not invited: nobody gets in. By email the person is told to wait for a code, and none comes. Google has not been tried this way: note what happens in `docs/adr/0004-workos-for-login.md`.

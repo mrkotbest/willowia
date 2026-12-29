@@ -53,6 +53,7 @@ export async function listBooks(database: Database, author: string): Promise<Boo
     .selectFrom('books')
     .select(BOOK_COLUMNS)
     .where('author', '=', author)
+    .where('removed_at', 'is', null)
     .orderBy('changed_at', 'desc')
     .orderBy('id', 'desc')
     .execute();
@@ -60,7 +61,7 @@ export async function listBooks(database: Database, author: string): Promise<Boo
 
 export async function readBook(database: Database, author: string, id: string): Promise<OpenBook> {
   const book = await requireBook(database, author, id);
-  const sections = await selectSections(database).where('book', '=', book.id).orderBy('position').orderBy('id').execute();
+  const sections = await selectSections(database).where('book', '=', book.id).where('removed_at', 'is', null).orderBy('position').orderBy('id').execute();
 
   return { ...book, sections: sectionsInOrder(sections, book.order) };
 }
@@ -73,6 +74,7 @@ export async function chooseDrawing(database: Database, author: string, id: stri
   await changeBook(database, author, id, { drawing: requireChoice('drawing', DRAWINGS, drawing) });
 }
 
+// The books in the trash count too, or the next one could get the drawing of the one added last.
 async function readNextDrawing(database: Database, author: string): Promise<Drawing> {
   const { books } = await database.selectFrom('books').select(sql<number>`count(*)::int`.as('books')).where('author', '=', author).executeTakeFirstOrThrow();
 

@@ -6,7 +6,7 @@ import { inOrder, moveBeside, SIDES } from '../books/order.ts';
 import type { Side } from '../books/order.ts';
 import type { Text } from '../books/text.ts';
 import type { Database } from '../database/database.ts';
-import { NEXT_POSITION, renumber, requireListed } from './arrangement.ts';
+import { NEXT_POSITION, renumber, requireListed, withoutRemoved } from './arrangement.ts';
 import { changeBook } from './change-book.ts';
 import { MissingCard } from './missing-card.ts';
 import { lockBook, requireBook } from './require-book.ts';
@@ -19,9 +19,16 @@ const EXCERPT: number = 600;
 
 type Found = Omit<Card, 'texts'>;
 
+// A card with the times since when it and its section lie in the trash.
+interface Kept extends Found {
+  removed: Date | null;
+  sectionRemoved: Date | null;
+}
+
 interface Listed {
   id: string;
   name: string;
+  removed: Date | null;
 }
 
 // Always by hand, whatever the order of the section: the page sorts them, so that a change of the order needs no new read.
@@ -114,9 +121,9 @@ export async function moveCard(database: Database, author: string, book: string,
     const { id } = await lockBook(transaction, author, book);
     const found = await requireCard(transaction, id, card);
     const { order } = await requireSection(transaction, id, found.section);
-    const listed: Listed[] = await transaction.selectFrom('cards').select(['id', 'name']).where('section', '=', found.section).orderBy('position').orderBy('id').execute();
+    const listed: Listed[] = await transaction.selectFrom('cards').select(['id', 'name', 'removed_at as removed']).where('section', '=', found.section).orderBy('position').orderBy('id').execute();
     const seen: Listed[] = inOrder(listed, order);
-    const moved: Listed[] = moveBeside(seen, found.id, requireListed(seen, neighbour, MissingCard), chosen);
+    const moved: Listed[] = moveBeside(seen, found.id, requireListed(withoutRemoved(seen), neighbour, MissingCard), chosen);
 
     await renumber(transaction, 'cards', moved);
     await transaction.updateTable('sections').set({ card_order: 'hand' }).where('id', '=', found.section).execute();
@@ -124,15 +131,25 @@ export async function moveCard(database: Database, author: string, book: string,
   });
 }
 
-// A card of another book answers like one that is not there.
+// A card in the trash, or in a section that lies there, answers like one that is not there.
 export async function requireCard(database: Database, book: string, id: unknown): Promise<Found> {
+  const { removed, sectionRemoved, ...card } = await requireAnyCard(database, book, id);
+
+  if (removed !== null || sectionRemoved !== null)
+    throw new MissingCard();
+
+  return card;
+}
+
+// The same for one that may lie in the trash. A card of another book answers like one that is not there.
+export async function requireAnyCard(database: Database, book: string, id: unknown): Promise<Kept> {
   if (!isIdentifier(id))
     throw new MissingCard();
 
   const card = await database
     .selectFrom('cards')
     .innerJoin('sections', 'sections.id', 'cards.section')
-    .select(['cards.id', 'cards.section', 'cards.name', 'cards.summary', 'cards.revision'])
+    .select(['cards.id', 'cards.section', 'cards.name', 'cards.summary', 'cards.revision', 'cards.removed_at as removed', 'sections.removed_at as sectionRemoved'])
     .where('cards.id', '=', id)
     .where('sections.book', '=', book)
     .executeTakeFirst();
@@ -148,6 +165,7 @@ function selectListed(database: Database, section: string) {
     .selectFrom('cards')
     .select(['id', 'name', 'summary'])
     .where('section', '=', section)
+    .where('removed_at', 'is', null)
     .orderBy('position')
     .orderBy('id');
 }

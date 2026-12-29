@@ -1,0 +1,17 @@
+export const trash = {
+  trash: 'Trash',
+  lead: 'Things stay here for 30 days',
+  empty: 'The trash is empty',
+  delete: 'Delete',
+  deleteSection: 'Delete the section',
+  plotStays: 'Links change at the events of this section, so it cannot be deleted.',
+  deleteBook: 'Delete the book',
+  deleted: '“{name}” is in the trash',
+  takeBack: 'Take back',
+  isBack: '“{name}” is back',
+  isBackWith: '“{name}” is back, and so is the section “{section}”',
+  book: 'Book',
+  section: 'Section, {cards}',
+  left: { one: '{count} day left', few: '{count} days left', many: '{count} days left', other: '{count} days left' },
+  tomorrow: 'disappears tomorrow',
+};

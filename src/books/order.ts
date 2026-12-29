@@ -1,3 +1,5 @@
+import { without } from './by-id.ts';
+
 // By the author's own hand, by name, or by name backwards.
 export const ORDERS = ['hand', 'name', 'backwards'] as const;
 
@@ -38,9 +40,7 @@ export function moveBeside<Item extends { id: string }>(items: Item[], id: strin
   const moved = items.find(function isMoved(item: Item): boolean {
     return item.id === id;
   });
-  const others = items.filter(function stays(item: Item): boolean {
-    return item.id !== id;
-  });
+  const others = without(items, id);
   const place: number = others.findIndex(function isNeighbour(item: Item): boolean {
     return item.id === neighbour;
   });

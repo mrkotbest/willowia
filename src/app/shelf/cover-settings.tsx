@@ -13,16 +13,17 @@ interface Properties {
   book: Book;
   onRename: (name: string) => void;
   onDraw: (drawing: Drawing) => void;
+  onDelete: () => void;
   home: () => HTMLElement | null;
 }
 
 // The name and cover of a book, set without leaving the shelf.
-export function CoverSettings({ book, onRename, onDraw, home }: Properties) {
+export function CoverSettings({ book, onRename, onDraw, onDelete, home }: Properties) {
   const texts = useTexts();
   const asked: string | undefined = useAskedPane();
 
   function draw() {
-    return <BookPane key={book.id} book={book} onRename={onRename} onDraw={onDraw} />;
+    return <BookPane key={book.id} book={book} onRename={onRename} onDraw={onDraw} onDelete={onDelete} />;
   }
 
   return <SettingsWindow asked={asked === 'book' ? asked : undefined} groups={[listCover(texts)]} home={home} draw={draw} />;

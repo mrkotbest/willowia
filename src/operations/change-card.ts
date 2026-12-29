@@ -8,9 +8,9 @@ import type { Tables } from '../database/tables.ts';
 import { identify } from './arrangement.ts';
 import { changeBook } from './change-book.ts';
 import { requireBody, requireCardChange } from './check-change.ts';
-import { requireCard } from './cards.ts';
+import { requireAnyCard } from './cards.ts';
 import { MissingText } from './missing-text.ts';
-import { lockBook } from './require-book.ts';
+import { lockAnyBook } from './require-book.ts';
 import { StaleText } from './stale-text.ts';
 import { UnusableValue } from './unusable-value.ts';
 
@@ -32,8 +32,9 @@ export async function changeCard(database: Database, author: string, book: strin
   const checked = requireCardChange(change);
 
   return database.transaction().execute(async function update(transaction): Promise<number> {
-    const { id } = await lockBook(transaction, author, book);
-    const found = await requireCard(transaction, id, card);
+    // Words can still be on their way when the card, its section or its book is deleted, and are kept with it in the trash.
+    const { id, removed } = await lockAnyBook(transaction, author, book);
+    const found = await requireAnyCard(transaction, id, card);
     const before: Stored[] = await readNamed(transaction, found.id, checked.texts);
     const after: Stored[] = applyTexts(before, checked.texts);
     const changed: Rewrite[] = after
@@ -58,7 +59,8 @@ export async function changeCard(database: Database, author: string, book: strin
         .execute();
     }
 
-    await changeBook(transaction, author, id);
+    if (removed === null)
+      await changeBook(transaction, author, id);
 
     return revision;
   });

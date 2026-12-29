@@ -12,6 +12,7 @@ import { useTexts } from '../../texts/use-texts.ts';
 import { AwaitedBook } from '../book/awaited-book.tsx';
 import { Cover } from '../covers/cover.tsx';
 import { BookMenu } from './book-menu.tsx';
+import { CHOSEN_MENU } from './find-chosen.ts';
 import { ShowcaseCards } from './showcase-cards.tsx';
 import { showcaseLook } from './showcase-look.ts';
 import { travelName } from './travel-name.ts';
@@ -21,10 +22,11 @@ interface Properties {
   cover: Ref<HTMLAnchorElement>;
   menu: Ref<HTMLButtonElement>;
   onSetUp: () => void;
+  onDelete: () => void;
 }
 
 // The one book that can be entered from the shelf.
-export function Showcase({ book: { id, name, drawing, changed, cards, first }, cover, menu, onSetUp }: Properties) {
+export function Showcase({ book: { id, name, drawing, changed, cards, first }, cover, menu, onSetUp, onDelete }: Properties) {
   const { card, language, shelf } = useTexts();
   const address: string = `/books/${id}`;
 
@@ -40,7 +42,7 @@ export function Showcase({ book: { id, name, drawing, changed, cards, first }, c
             <h1 className="text-4xl leading-tight wrap-anywhere">{name}</h1>
             <p className="mt-1 text-sm text-muted-foreground"><Ago wrap time={changed} words={cards === 0 ? shelf.changed : fill(shelf.holds, { cards: countOf(cards, card.count, language) })} /></p>
           </div>
-          <BookMenu ref={menu} name={name} kind="outline" onSetUp={onSetUp} />
+          <BookMenu ref={menu} id={CHOSEN_MENU} name={name} kind="outline" onSetUp={onSetUp} onDelete={onDelete} />
         </div>
         {first.length > 0 && <ShowcaseCards name={name} book={id} cards={first} className="grid gap-x-4 gap-y-1 max-sm:hidden lg:grid-cols-2" />}
         <Link href={address} className={buttonLook({ size: 'large', className: 'self-start' })}>

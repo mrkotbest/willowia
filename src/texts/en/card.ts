@@ -17,6 +17,7 @@ export const card = {
   saving: 'Saving…',
   saved: 'Saved',
   copy: 'Copy as text',
+  more: 'More',
   copied: 'The card is copied as text',
   notCopied: 'The browser did not let the card be copied',
   texts: 'Texts',

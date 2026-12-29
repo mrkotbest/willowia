@@ -5,6 +5,7 @@ import { ChevronRightIcon } from 'lucide-react';
 import Link from 'next/link';
 import { buttonLook } from '../../parts/button-look.ts';
 import { useTexts } from '../../texts/use-texts.ts';
+import { addressOfSection } from './section-address.ts';
 import { useBook } from './use-book.ts';
 
 interface Properties {
@@ -19,7 +20,7 @@ export function Crumb({ section: { id, name }, title }: Properties) {
 
   return (
     <nav aria-label={card.where} className="flex min-w-0 items-center text-sm">
-      <Link href={`/books/${book.id}/sections/${id}`} className={cn(buttonLook({ kind: 'quiet' }), 'min-w-0 shrink text-muted-foreground')}>
+      <Link href={addressOfSection(book.id, id)} className={cn(buttonLook({ kind: 'quiet' }), 'min-w-0 shrink text-muted-foreground')}>
         <span className="truncate">{name}</span>
       </Link>
       <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground max-sm:hidden" />

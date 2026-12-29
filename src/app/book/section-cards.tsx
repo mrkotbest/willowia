@@ -8,7 +8,7 @@ import { fill } from '../../texts/fill.ts';
 import { useTexts } from '../../texts/use-texts.ts';
 import { AddCardButton } from '../cards/add-card-button.tsx';
 import { CardGrid } from '../cards/card-grid.tsx';
-import type { Move, Step } from '../cards/card-member.ts';
+import type { Move, Remove, Step } from '../cards/card-member.ts';
 import { SECTION_ICONS } from '../section-icons.ts';
 
 interface Properties {
@@ -20,10 +20,11 @@ interface Properties {
   onAdd: () => void;
   onStep: Step;
   onMove: Move;
+  onRemove: Remove;
 }
 
 // What the section shows under its header: its cards, what the search found among them, or what to do when there are none.
-export function SectionCards({ section, cards, found, query, onAdd, onStep, onMove }: Properties) {
+export function SectionCards({ section, cards, found, query, onAdd, onStep, onMove, onRemove }: Properties) {
   const { card } = useTexts();
 
   if (cards.length === 0) {
@@ -37,5 +38,5 @@ export function SectionCards({ section, cards, found, query, onAdd, onStep, onMo
   if (found.length === 0)
     return <EmptyNote icon={SearchXIcon} title={fill(card.nothing, { query: query.trim() })} />;
 
-  return <CardGrid name={section.name} look={section.look} cards={found} movable={found.length === cards.length} onStep={onStep} onMove={onMove} />;
+  return <CardGrid name={section.name} look={section.look} cards={found} movable={found.length === cards.length} onStep={onStep} onMove={onMove} onRemove={onRemove} />;
 }

@@ -15,6 +15,7 @@ describe('the check of a session', function () {
     '/nothing',
     '/health/nothing',
     '/mcp/nothing',
+    '/purge/nothing',
     '/_next/image/nothing',
     '/_next/static-nothing',
     '/.well-known/nothing',
@@ -27,6 +28,7 @@ describe('the check of a session', function () {
   it.each([
     '/health',
     '/mcp',
+    '/purge',
     '/_next/image?url=%2Fpicture.png&w=640&q=75',
     '/_next/static/chunks/page.js',
     '/.well-known/oauth-protected-resource/mcp',

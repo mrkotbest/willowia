@@ -21,6 +21,7 @@ export async function changeBook(database: Database, author: string, id: unknown
     .set({ ...change, changed_at: sql<Date>`now()` })
     .where('id', '=', id)
     .where('author', '=', author)
+    .where('removed_at', 'is', null)
     .returning('id')
     .executeTakeFirst();
 

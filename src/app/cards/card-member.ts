@@ -7,6 +7,8 @@ export type Step = (card: ListedCard, by: -1 | 1) => void;
 // Puts a card beside another one.
 export type Move = (id: string, neighbour: string, side: Side) => void;
 
+export type Remove = (card: ListedCard) => void;
+
 // What a card in the grid or in the list beside an open card is given, as a tile, a slip or a row.
 export interface CardMember<Item extends ListedCard = ExcerptedCard> {
   card: Item;
@@ -16,4 +18,9 @@ export interface CardMember<Item extends ListedCard = ExcerptedCard> {
   movable: boolean;
   onStep: Step;
   onMove: Move;
+}
+
+// The page of a section shows its cards with a menu, the list beside an open card does not.
+export interface CardOfSection extends CardMember {
+  onRemove: Remove;
 }

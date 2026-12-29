@@ -3,8 +3,10 @@
 import { useRef, useState } from 'react';
 import type { HTMLAttributes } from 'react';
 import type { ListedCard } from '../../books/card.ts';
+import { useTexts } from '../../texts/use-texts.ts';
 import { PageHeader } from '../book/page-header.tsx';
 import { useBook } from '../book/use-book.ts';
+import { CardMenu } from '../cards/card-menu.tsx';
 import { useTitle } from '../cards/use-title.ts';
 import { CardList } from './card-list.tsx';
 import { CopyButton } from './copy-button.tsx';
@@ -12,6 +14,7 @@ import { ReadCard } from './read-card.tsx';
 import { SavingNote } from './saving-note.tsx';
 import { useDraft } from './saving/use-draft.ts';
 import type { OpenCard } from './saving/draft.ts';
+import { useCardRemoval } from './use-card-removal.ts';
 import { useHeadingFocus } from './use-heading-focus.ts';
 import { useLitSection } from './use-lit-section.ts';
 import { WrittenCard } from './written-card.tsx';
@@ -26,6 +29,7 @@ interface Properties {
 
 // A card, read or written, with the cards of its section beside it. It has to be made anew for each card, by its key.
 export function CardPage({ saved, listed }: Properties) {
+  const { card } = useTexts();
   const titleOf = useTitle();
   const { book } = useBook();
   const { draft, state, change, changeText } = useDraft(book.id, saved);
@@ -36,6 +40,8 @@ export function CardPage({ saved, listed }: Properties) {
   const section = book.sections.find(function isHolder({ id }): boolean {
     return id === saved.section;
   });
+
+  const remove = useCardRemoval(section, listed);
 
   useLitSection(section?.id);
   useHeadingFocus(heading);
@@ -48,11 +54,16 @@ export function CardPage({ saved, listed }: Properties) {
     setNaming(false);
   }
 
+  function removeThis(): void {
+    remove(draft.id, draft.name);
+  }
+
   return (
     <>
       <PageHeader title={title} within={section}>
         <SavingNote state={state} />
         <CopyButton draft={draft} />
+        <CardMenu name={card.more} onDelete={removeThis} />
         <WritingButton writing={writing} />
       </PageHeader>
       <div className="flex min-h-0 flex-1">

@@ -19,6 +19,7 @@ export interface Tables {
     section_order: Generated<SectionOrder>;
     created_at: Generated<Date>;
     changed_at: Generated<Date>;
+    removed_at: Generated<Date | null>;
   };
   sections: {
     id: Generated<string>;
@@ -30,6 +31,7 @@ export interface Tables {
     look: Generated<Look>;
     card_order: Generated<Order>;
     headings: Generated<string[]>;
+    removed_at: Generated<Date | null>;
   };
   cards: {
     id: Generated<string>;
@@ -38,6 +40,7 @@ export interface Tables {
     name: Generated<string>;
     summary: Generated<string>;
     revision: Generated<number>;
+    removed_at: Generated<Date | null>;
   };
   texts: {
     id: Generated<string>;

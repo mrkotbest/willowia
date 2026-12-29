@@ -1,11 +1,12 @@
 'use client';
 
 import { cn } from 'cn';
-import { ArrowDownIcon, ArrowUpDownIcon, ArrowUpIcon, PencilIcon, Settings2Icon } from 'lucide-react';
+import { ArrowDownIcon, ArrowUpDownIcon, ArrowUpIcon, PencilIcon, Settings2Icon, Trash2Icon } from 'lucide-react';
 import { ORDERS } from '../../books/order.ts';
 import type { Order } from '../../books/order.ts';
 import { MenuButton } from '../../parts/menu-button.tsx';
 import { MenuChoices } from '../../parts/menu-choices.tsx';
+import { MenuLine } from '../../parts/menu-line.tsx';
 import { MenuRow } from '../../parts/menu-row.tsx';
 import { Submenu } from '../../parts/submenu.tsx';
 import { fill } from '../../texts/fill.ts';
@@ -25,13 +26,14 @@ interface Properties {
   onMove: (step: number) => void;
   onOrder: (order: Order) => void;
   onSetUp: () => void;
+  onDelete: () => void;
 }
 
 // Under a finger a button this small places itself in the row, for the sake of the area around it, and has to be told again.
 const PLACE: string = 'absolute top-1 right-1 pointer-coarse:absolute pointer-coarse:top-2';
 
-export function SectionMenu({ name, hidden, first, last, plot, order, onRename, onMove, onOrder, onSetUp }: Properties) {
-  const { settings, site, tree } = useTexts();
+export function SectionMenu({ name, hidden, first, last, plot, order, onRename, onMove, onOrder, onSetUp, onDelete }: Properties) {
+  const { settings, site, trash, tree } = useTexts();
 
   function moveUp(): void {
     onMove(-1);
@@ -52,6 +54,12 @@ export function SectionMenu({ name, hidden, first, last, plot, order, onRename, 
         </Submenu>
       )}
       <MenuRow icon={Settings2Icon} name={tree.sectionSettings} onChoose={onSetUp} />
+      {!plot && (
+        <>
+          <MenuLine />
+          <MenuRow icon={Trash2Icon} name={trash.delete} destructive onChoose={onDelete} />
+        </>
+      )}
     </MenuButton>
   );
 }
